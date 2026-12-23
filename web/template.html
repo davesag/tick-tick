@@ -21,6 +21,7 @@
 </head>
 <body>
   <svg hidden xmlns="http://www.w3.org/2000/svg">
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="folder" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v4M3 19l3-7h16l-3 7Z"/></symbol>
     <symbol id="reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></symbol>
     <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17h.01"/></symbol>
@@ -49,6 +50,13 @@
     <h1 id="choose" tabindex="-1">Choose a game</h1>
     <p>Take your time. It’s running out.</p>
     <div id="cards"></div>
+    <footer>
+      <a href="https://github.com/davesag/tick-tick#write-an-adventure" target="_blank" rel="noopener noreferrer">
+        Make your own game on GitHub
+        <svg aria-hidden="true"><use href="#external"/></svg>
+      </a>
+      <p>By <a href="https://davesag.com/" target="_blank" rel="noopener noreferrer">Dave Sag<svg aria-hidden="true"><use href="#external"/></svg></a>, ©2026</p>
+    </footer>
   </main>
   <main id="adventure" data-start="" hidden>
     <div class="banner">

@@ -82,6 +82,17 @@ nav button { padding: 9px 0 }
 }
 .card-footer b { color: var(--amber); font-size: 15px; display: flex; align-items: center; gap: 10px }
 .card-footer b::before { content: ''; border: 6px solid transparent; border-left: 9px solid; border-right: 0 }
+#library footer {
+  display: flex; flex-wrap: wrap; align-items: center; column-gap: 28px;
+  margin-top: 16px; color: var(--dim); font-size: 13px;
+}
+#library footer p { margin-left: auto }
+#library footer a {
+  display: inline-flex; align-items: center; gap: 6px; padding: 12px 0;
+  color: inherit; text-decoration-color: var(--rule); text-underline-offset: 4px;
+}
+#library footer svg { width: 14px; height: 14px }
+#library footer a:is(:hover, :focus-visible) { color: var(--amber); text-decoration-color: currentColor }
 #adventure {
   background: var(--ink);
   border: 1px solid var(--rule);
