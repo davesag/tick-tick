@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "title": "Last Light",
+  "banner": "lighthouse",
+  "intro": "A ship is heading for the reef. Light the lamp upstairs.",
+  "hp": 8,
+  "start": "landing",
+  "goal": {
+    "at": "lantern", "name": "lamp",
+    "aliases": ["beacon", "lantern", "light", "lighthouse", "lighthouse lamp", "switch"],
+    "success": {
+      "title": "Ship saved",
+      "text": "You switch on the lamp. The beam sweeps across the reef, picking out every tooth of rock. The ship swings hard to port. Two long blasts answer from safe water."
+    }
+  },
+  "deadline": {
+    "name": "Ship to reef", "aliases": ["boat", "freighter"],
+    "turns": 12, "step": -50, "unit": "m",
+    "stages": [
+      { "turn": 0, "text": "Through a break in the fog you see a freighter signalling for a light.", "sound": "A low horn sounds far out in the fog." },
+      { "turn": 3, "text": "The ship passes the outer buoy. Her horn sounds again, closer this time.", "sound": "A long blast drowns out the buoy bell." },
+      { "turn": 6, "text": "The ship’s engines shake the glass in its frame.", "sound": "You can pick out the beat of each piston above the surf." },
+      { "turn": 9, "text": "The fog lifts. A line of breakers lies dead ahead of the ship.", "sound": "Three short blasts. The engines are in reverse." },
+      { "turn": 11, "text": "White water breaks across the bow. Light the lamp now!", "sound": "You can hear the crew shouting over the surf." }
+    ],
+    "failure": {
+      "title": "Ship wrecked",
+      "text": "The ship strikes the reef. Steel buckles against stone and the signal light goes out. The lighthouse stays dark."
+    }
+  },
+  "places": {
+    "landing": {
+      "name": "Stone landing",
+      "text": "A spiral stair winds up the tower. The hook marked LAMP ROOM KEY is empty.",
+      "south": "study",
+      "up": "watch"
+    },
+    "study": {
+      "name": "Keeper's study",
+      "text": "A compass holds the logbook open at the keeper’s last entry. ‘Lamp tested. One flick of the switch.’"
+    },
+    "watch": {
+      "name": "Watch room",
+      "text": "The stairs end at a narrow landing. A door marked LAMP ROOM faces east.",
+      "east": { "to": "lantern", "name": "brass door", "key": "brass", "aliases": ["gate", "brass gate", "lamp room door"] }
+    },
+    "lantern": {
+      "name": "Lamp room",
+      "text": "The lamp sits dark inside a great glass lens. Your hand finds the switch."
+    }
+  },
+  "items": {
+    "brass": { "at": "study", "name": "brass key", "kind": "key", "aliases": ["lamp room key"] }
+  }
+}

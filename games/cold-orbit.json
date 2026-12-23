@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "title": "Cold Orbit",
+  "banner": "asteroid-mine",
+  "intro": "Escape an asteroid prison before the last rescue pass.",
+  "hp": 8,
+  "start": "cell",
+  "goal": "surface",
+  "patrol": {
+    "name": "guard",
+    "route": ["west", "pumps", "row", "bins", "east", "mill", "gate", "kiln"],
+    "carries": "cellkey",
+    "passes": "row",
+    "passing": "The guard turns to scan the opposite cell. The brass key swings within reach. Steal it now!",
+    "stolen": "The clip slips free without a sound. The guard walks on.",
+    "caught": {
+      "title": "Recaptured",
+      "text": "A white beam pins you to the wall. The guard snaps a cuff over your wrist. You tap the abort code before they take your radio."
+    }
+  },
+  "places": {
+    "cell": {
+      "name": "Cell 17",
+      "commands": {
+        "take brass key": ["steal key", "steal brass key", "steal cell key", "steal keys", "steal guard’s key", "steal guard’s keys", "steal key from guard", "steal key off guard", "steal key off passing guard", "take key from guard", "take key off guard", "grab key from guard", "pickpocket guard", "pick pocket guard", "pickpocket", "steal it", "snatch key from guard"],
+        "north": ["leave cell", "exit cell", "escape cell", "go through bars", "enter cell row"]
+      },
+      "text": "The warden copied your ID and blew the mine’s ore lift. Now you’re serving his sentence. Outside the bars a guard walks a circuit, a brass key on one hip.",
+      "north": {
+        "to": "row", "name": "cell door", "aliases": ["cell", "bars", "lock"], "key": "cellkey",
+        "locked": "The brass lock is on your side of the bars. Wait for the guard to pass Cell row and steal the key.",
+        "opened": "The bars slide apart. Cell row is north. Your radio tracks the guard’s current and next positions. Avoid both."
+      }
+    },
+    "row": {
+      "name": "Cell row",
+      "text": "A painted stripe runs round the cell block. Blue arrows point east to Records, yellow west to Tools. The only way up is through North gate.",
+      "east": "bins", "west": "pumps"
+    },
+    "bins": {
+      "name": "Ore bay",
+      "text": "Glowing crumbs of ore sift through the mesh. A blue arrow points north.",
+      "north": "east"
+    },
+    "east": {
+      "name": "East walk",
+      "text": "The guard’s stripe bends north towards the mill. The unmarked passages are safe. Records is east, the laundry west.",
+      "east": "records", "north": "mill", "west": "laundry"
+    },
+    "records": {
+      "name": "Records office",
+      "commands": { "search": ["search records", "search office", "search ledger", "look in ledger", "examine ledger", "open ledger", "peel tape", "search for key"] },
+      "text": "The warden’s shift ledger lies open at the night of the explosion. Its spine bulges under a strip of fresh tape. The guard never comes in here."
+    },
+    "mill": {
+      "name": "Mill",
+      "text": "Each stroke of the crusher shakes the floor. A steel gate stands to the west.",
+      "west": "gate"
+    },
+    "gate": {
+      "name": "North gate",
+      "commands": { "north": ["go through gate", "enter sentry post", "pass gate"] },
+      "text": "The patrol stripe runs east to west. A warning on the gate reads ROBOT SENTRY. Laundry is a step south if you need cover.",
+      "west": "kiln", "south": "laundry",
+      "north": {
+        "to": "post", "name": "security door", "aliases": ["gate", "north gate", "security gate", "outer door"], "key": "pass",
+        "locked": "This lock takes the warden’s gate key. A scratched note reads “Back in Records, where he keeps his books.”",
+        "unlocked": "The gate key flashes green. The door is still closed. Ready your weapon before you open it.",
+        "opened": "The security door rises. A robot guard fills the doorway one step north. Its targeting lens locks on you."
+      }
+    },
+    "kiln": {
+      "name": "Kiln",
+      "text": "The kiln throws long shadows down the west walk. The yellow stripe leads south to Tools.",
+      "south": "west"
+    },
+    "west": {
+      "name": "West walk",
+      "text": "The guard follows the stripe south to the pumps. You can duck out of sight in Tools to the west or the laundry to the east.",
+      "west": "tools", "east": "laundry", "south": "pumps"
+    },
+    "pumps": {
+      "name": "Pump hall",
+      "text": "Coolant rattles through insulated pipes. Tools is north along the yellow stripe."
+    },
+    "tools": {
+      "name": "Tool store",
+      "text": "In a rack of mining tools, one still has a live charge. The guard’s stripe ends outside."
+    },
+    "laundry": {
+      "name": "Laundry",
+      "text": "You’re hidden by rows of grey overalls. West for Tools, east for Records, north for the gate. A pencilled warning reads “Give yourself four clear turns at the gate. Bring a bolt gun.”"
+    },
+    "post": {
+      "name": "Sentry post",
+      "text": "You step over the wreck. A blast screen muffles the patrol’s boots. Beyond it, a ladder runs up the old maintenance shaft.",
+      "up": "shaft"
+    },
+    "shaft": {
+      "name": "Shaft head",
+      "commands": { "up": ["climb to surface", "go to surface", "climb out", "surface", "exit airlock", "climb through hatch"] },
+      "text": "The final ladder goes up to the surface through a pressure hatch. A flaking sign points west to the suit lockers.",
+      "west": "lockers",
+      "up": {
+        "to": "surface", "name": "pressure hatch", "aliases": ["airlock", "hatch", "ladder", "outer hatch", "surface hatch"],
+        "wear": "suit",
+        "opened": "The inner hatch opens onto the last ladder. Wear a space suit. Only climb when the radio reads CLEAR. Climbing under the scanner will expose your friends.",
+        "during": {
+          "state": "Clear",
+          "blocked": "Scanner active. Wait here for CLEAR. Climbing now will give away the rescue ship.",
+          "risk": {
+            "title": "Crew captured",
+            "text": "Your helmet breaks the skyline in full view of the scanner. A search beam follows your suit signal to the Kite. Prison tugs clamp onto the hull before your friends can turn away."
+          }
+        }
+      }
+    },
+    "lockers": {
+      "name": "Locker room",
+      "commands": { "search": ["search locker", "search lockers", "open locker", "open lockers", "check locker", "look in locker", "search for suit", "search for space suit", "examine locker"] },
+      "text": "Rows of empty hooks. One locker marked OUT OF SERVICE has a freshly polished handle. The shaft is back east."
+    },
+    "surface": {
+      "name": "Asteroid surface",
+      "text": "You climb out into a sky full of rings. The Kite slides out of the shadow of an ore barge. Nia catches your glove and hauls you aboard. Sol has already sent the warden’s forged lift order to the miners’ union. By sunrise, every shift will know who set you up."
+    }
+  },
+  "items": {
+    "cellkey": {
+      "at": "cell", "kind": "key", "name": "brass key",
+      "aliases": ["cell key", "guard key", "guard’s key", "keys", "key ring", "cell door key"],
+      "text": "A brass key stamped 17. It fits the lock on your cell."
+    },
+    "pass": {
+      "at": "records", "kind": "key", "name": "gate key",
+      "aliases": ["pass", "security key", "warden’s key", "keycard", "key card", "door key"],
+      "hidden": "You peel back the tape. Inside the spine sits the gate key. Beside it is the original lift order, signed by the warden. You send a photo to Sol.",
+      "text": "The warden’s key carries the same green stripe as the security door at North gate."
+    },
+    "gun": {
+      "at": "tools", "kind": "gun", "name": "bolt gun", "aliases": ["weapon", "pistol", "blaster", "boltgun"],
+      "rounds": 3, "damage": 3
+    },
+    "suit": {
+      "at": "lockers", "kind": "wearable", "name": "space suit",
+      "aliases": ["spacesuit", "pressure suit", "eva suit"],
+      "hidden": "You open the last locker. A space suit hangs inside, helmet clipped to the collar. The oxygen gauge reads full.",
+      "text": "A miner’s pressure suit with a fresh oxygen tank. Put it on before you climb outside.",
+      "worn": "You step into the space suit and twist the helmet into place. The seals hold."
+    }
+  },
+  "enemy": {
+    "at": "post", "name": "robot guard", "aliases": ["robot", "sentry", "bot", "droid", "robotic guard"],
+    "stationary": true, "hp": 6, "damage": 4,
+    "cue": "a servo whining", "sound": "A cooling fan whirs behind the armour.",
+    "warning": "Its stun cannon charges.", "miss": "A bolt scorches the floor behind you.",
+    "death": "The robot folds at the knees. The way north is clear."
+  },
+  "commands": {
+    "listen": ["track guard", "watch guard", "listen for guard", "examine guard", "look at guard"],
+    "wait": ["wait for guard", "wait for rescue", "wait for friends", "wait for ship", "hide", "lay low"],
+    "up": ["climb ladder", "climb the shaft", "ascend ladder", "climb up ladder"],
+    "wear suit": ["suit up", "get dressed", "seal suit", "put on helmet"],
+    "shoot robot": ["fire bolt gun", "shoot robot with bolt gun", "blast robot", "shoot bot", "shoot sentry"]
+  },
+  "deadline": {
+    "name": "Flyby", "aliases": ["radio", "friends", "ship", "rescue", "kite", "scanner"],
+    "turns": 52, "step": -5, "unit": "sec",
+    "stages": [
+      { "turn": 0, "state": "Scan", "text": "Nia whispers over your radio. “Sol and I are coming in the Kite. Steal the cell key as the guard passes. We’ll call when it’s safe to climb out.”", "sound": "The radio ticks against your wrist." },
+      { "turn": 9, "state": "Scan", "text": "Sol breaks in. “The gate key is in Records. Grab a bolt gun from Tools for the robot. You can hide in the laundry between the two walks.”" },
+      { "turn": 22, "state": "Scan", "text": "“Kite here. We get two passes in the barges’ shadow. Wait for CLEAR before you climb onto the surface.”", "sound": "You hear your friends reading out the docking checklist." },
+      { "turn": 30, "state": "Scan", "text": "“Find a space suit in the lockers. First pickup starts on turn 34. We get five turns in shadow.”" },
+      { "turn": 34, "state": "Clear", "text": "“CLEAR! The barge is masking us. Climb to the surface now if you’re ready.”", "sound": "Nia counts down the seconds." },
+      { "turn": 38, "state": "Clear", "text": "“Last turn of this pass. Go now or hold for the next barge.”" },
+      { "turn": 39, "state": "Scan", "text": "“Scanner is back. Stay inside. Our last pass starts on turn 46.”", "sound": "The radio fills with static." },
+      { "turn": 46, "state": "Clear", "text": "“CLEAR again! We’re over the hatch. This is our last pass.”", "sound": "You hear Sol cycling the airlock." },
+      { "turn": 51, "state": "Clear", "text": "“We have to leave. Climb now!”" }
+    ],
+    "failure": {
+      "title": "Pickup missed",
+      "text": "The barge moves on. “I’m sorry,” Nia says. “We’re out of fuel for another pass.” The Kite burns for open space. Your radio goes quiet."
+    }
+  }
+}

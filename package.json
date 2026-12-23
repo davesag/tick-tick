@@ -1,0 +1,23 @@
+{
+  "name": "low-water",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "play": "node src/cli.ts",
+    "check": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "build": "node scripts/build.ts",
+    "test:web": "npm run build && node --test tests/browser.ts"
+  },
+  "dependencies": {
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "esbuild": "^0.28.1",
+    "playwright": "^1.66.1",
+    "typescript": "~5.9.3"
+  }
+}

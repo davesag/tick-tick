@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Text adventure</title>
+  <style>/* CSS */</style>
+</head>
+<body>
+  <svg hidden xmlns="http://www.w3.org/2000/svg">
+    <symbol id="waves" viewBox="0 0 24 24"><path d="M1 6q3-4 7 0t8 0t7 0M1 12q3-4 7 0t8 0t7 0M1 18q3-4 7 0t8 0t7 0"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v4M3 19l3-7h16l-3 7Z"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17h.01"/></symbol>
+    <symbol id="enter" viewBox="0 0 24 24"><path d="M20 5v10H4m5-5-5 5 5 5"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M12 22 5 13a8 8 0 1 1 14 0Z"/><circle cx="12" cy="9" r="2.6"/></symbol>
+    <symbol id="bag" viewBox="0 0 24 24"><path d="M8 6V3h8v3M4 20V9l3-3h10l3 3v11H4Zm0-8h16m-8 0v3"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 6h3V3h5v3h4V3h5v3h3v7h-3v3h-3v3h-3v2h-2v-2H8v-3H5v-3H2Z"/></symbol>
+    <symbol id="rounds" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 16V7l2-4 2 4v9zm7 0V7l2-4 2 4v9zm7 0V7l2-4 2 4v9zM3 18h4v3H3zm7 0h4v3h-4zm7 0h4v3h-4z"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><path d="M5 10h14v11H5ZM8 10V7a4 4 0 1 1 8 0v3"/></symbol>
+  </svg>
+  <header>
+    <div id="brand" class="brand"><svg><use href="#waves"/></svg><span>Text adventure</span></div>
+    <button id="games" hidden><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></svg>Games</button>
+    <nav>
+      <button id="resume" hidden>Resume</button>
+      <button id="load"><svg><use href="#folder"/></svg>Load game</button>
+      <input hidden type="file" id="file" accept=".json,application/json">
+      <button id="restart" hidden><svg><use href="#reset"/></svg>Restart</button>
+      <button id="help"><svg><use href="#question"/></svg>Help</button>
+    </nav>
+  </header>
+  <main id="library" hidden>
+    <h1 id="choose" tabindex="-1">Choose a game</h1>
+    <p>Type a command or tap a suggestion. Take your time between turns.</p>
+    <div id="cards"></div>
+  </main>
+  <main id="adventure" data-start="" hidden>
+    <div class="banner">
+      <canvas aria-hidden="true"></canvas>
+      <div class="title"><h1 id="name"></h1><p id="intro"></p></div>
+      <button id="art" aria-label="Choose a banner" title="Choose a banner">
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 18 5-5 3 3 5-7 6 8"/></svg>
+      </button>
+    </div>
+    <div class="console">
+      <section class="play" aria-label="Game">
+        <div class="location">
+          <h2><svg><use href="#pin"/></svg><span id="location"></span></h2>
+          <span id="turn"></span>
+        </div>
+        <div id="deadline" role="status" hidden>
+          <strong id="state" hidden></strong>
+          <span id="threat"></span>
+          <strong id="reading"></strong>
+          <div class="track" aria-hidden="true"><div id="level"></div></div>
+          <strong id="remaining"></strong>
+        </div>
+        <div id="patrol" role="status" hidden></div>
+        <div id="log" role="log" aria-label="Transcript" tabindex="0"></div>
+        <div id="warning" role="status" hidden></div>
+        <div class="controls">
+          <form>
+            <span aria-hidden="true">›</span>
+            <input id="command" aria-label="Command" placeholder="What do you do?" spellcheck="false" autocapitalize="off" autocomplete="off">
+            <button type="submit">Enter <svg><use href="#enter"/></svg></button>
+          </form>
+          <div id="suggestions" aria-label="Suggested commands"></div>
+        </div>
+      </section>
+      <aside>
+        <div class="stats">
+          <div class="stat"><svg><use href="#heart"/></svg>Health <strong id="hp"></strong></div>
+          <div id="meter" aria-hidden="true"></div>
+          <div class="stat ammo"><svg><use href="#rounds"/></svg>Loaded <strong id="ammo"></strong></div>
+        </div>
+        <section class="inventory">
+          <h3><svg><use href="#bag"/></svg>Inventory</h3>
+          <div id="items"></div>
+        </section>
+        <section class="exits">
+          <h3>Exits</h3>
+          <div id="paths"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <dialog id="prompt" aria-labelledby="dialog-title">
+    <h2 id="dialog-title"></h2>
+    <div id="message"></div>
+    <div class="actions">
+      <button id="close">Close</button>
+      <button id="confirm" hidden>Restart</button>
+    </div>
+  </dialog>
+  <dialog id="gallery" aria-labelledby="gallery-title">
+    <h2 id="gallery-title">Choose a banner</h2>
+    <div id="scenes"></div>
+    <p>Download a copy of this adventure to keep your choice. Your current turn stays unchanged.</p>
+    <div class="actions">
+      <button id="download">Download JSON</button>
+      <button id="done">Done</button>
+    </div>
+  </dialog>
+  <script>/* GAME */</script>
+</body>
+</html>

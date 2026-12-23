@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "title": "Pier Nine",
+  "banner": "noir-city",
+  "intro": "You’re a private eye locked in the boot of a moving car.",
+  "start": "boot",
+  "goal": "street",
+  "hp": 1,
+  "places": {
+    "boot": {
+      "name": "Car boot",
+      "text": "An hour ago you were tailing a black saloon. Now you’re riding in it. A loose corner of carpet tickles your cheek.",
+      "up": {
+        "to": "street",
+        "name": "boot lid",
+        "aliases": ["trunk", "trunk lid", "door", "lock", "latch", "release", "cable", "release cable", "boot latch", "trunk latch"],
+        "key": "wire",
+        "locked": "The boot is locked. The release cable is just out of reach. You need something to hook it with.",
+        "unlocked": "You snag the cable with the wire and pull. A soft click. The lid is loose enough to open.",
+        "opened": "You ease the lid up a finger’s width. Keep it low and wait for a red light. When the car stops, type “escape”.",
+        "during": {
+          "state": "Red light",
+          "blocked": "The car is moving. You hold the lid steady. Wait for a red light before you climb out."
+        }
+      }
+    },
+    "pier": { "name": "Pier Nine" },
+    "street": {
+      "name": "Pavement",
+      "text": "You slip out, ease the lid shut and melt into the crowd. The saloon pulls away. You write the number plate on your cuff. Tomorrow you’ll take the case to the police. Tonight you’ll take a cab."
+    }
+  },
+  "items": {
+    "wire": {
+      "name": "bent wire", "kind": "key", "at": "boot",
+      "aliases": ["hook", "wire hook", "piece of wire", "coat hanger", "hanger"],
+      "hidden": "Under the carpet you find a length of bent wire. One end curls into a neat little hook.",
+      "text": "The wire is long enough to hook the release cable inside the boot lid."
+    }
+  },
+  "commands": {
+    "search": ["search boot", "search trunk", "search car", "feel around", "search carpet", "examine carpet", "lift carpet", "pull back carpet", "look under carpet", "search under carpet", "lift mat", "look under mat", "search lining"],
+    "unlock lid": ["pull release", "pull cable", "pull release cable", "hook cable", "hook release cable", "hook latch", "release latch", "pick lock", "use hook on cable", "pull latch"],
+    "unlock lid with wire": ["open boot with wire", "open trunk with wire", "hook cable with wire", "pull cable with wire", "pick lock with wire"],
+    "open lid": ["lift lid", "lift boot lid", "push lid", "open trunk lid", "pop boot", "pop trunk"],
+    "wait": ["wait for red light", "wait for light", "wait for car to stop", "wait until car stops", "hold still"],
+    "up": ["escape", "get out", "climb out", "jump", "jump out", "slip out", "roll out", "crawl out", "go out", "out", "exit", "exit car", "leave car", "get out of car", "get out of boot", "get out of trunk", "climb out of boot", "climb out of trunk", "jump out of car"]
+  },
+  "deadline": {
+    "name": "To pier", "aliases": ["car", "traffic", "traffic light", "red light", "road"],
+    "turns": 14, "step": -5, "unit": "sec",
+    "stages": [
+      {
+        "turn": 0, "state": "Moving",
+        "text": "“Pier Nine,” says the driver. “We shoot the snoop there.” Rain rattles on the lid.",
+        "sound": "Tyres hiss on wet asphalt. Two men are arguing about who gets your watch."
+      },
+      {
+        "turn": 3, "state": "Moving",
+        "text": "“Take Hotel Street.” “And hit every red light in town?” You could use a little luck like that.",
+        "sound": "The engine climbs a gear. A tram bell rings twice."
+      },
+      {
+        "turn": 6, "state": "Red light",
+        "text": "Brakes squeal. The car stops at a red light outside the hotel. A crowd spills off the pavement.",
+        "sound": "The engine idles. Someone taps an umbrella against the bumper."
+      },
+      {
+        "turn": 9, "state": "Moving",
+        "text": "Green. The car lurches forward. “One more set of lights and we’re at the docks.”",
+        "sound": "The engine roars over the rattle of the tram tracks."
+      },
+      {
+        "turn": 11, "state": "Red light",
+        "text": "The car stops at the last red light. Dockworkers cross behind you. This is your last chance.",
+        "sound": "Boots scuff the road. The driver drums his fingers on the wheel."
+      },
+      {
+        "turn": 13, "state": "Red light",
+        "text": "Still red. The guard lifts the barrier at Pier Nine. The passenger cocks his pistol.",
+        "sound": "The engine revs. A foghorn sounds across the water."
+      }
+    ],
+    "fatal": true,
+    "failure": {
+      "at": "pier", "title": "Silenced at Pier Nine",
+      "text": "The light turns green. The car rolls onto Pier Nine. The men haul you out under a broken lamp. A single shot echoes across the harbour. In the morning, your office phone rings and rings."
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "title": "Low Water",
+  "banner": "harbour",
+  "intro": "The water is rising. Reach the lift before you drown.",
+  "start": "hoist",
+  "goal": "lift",
+  "hp": 10,
+  "deadline": {
+    "name": "Water level", "aliases": ["flood", "tide"],
+    "turns": 18, "step": 10, "unit": "cm",
+    "stages": [
+      { "turn": 0, "text": "The flood gauge is climbing 10 cm a turn.", "sound": "Water hisses through the seams in the dock." },
+      { "turn": 2, "text": "Cold water spills over the tops of your boots.", "sound": "Each step makes a hollow splash." },
+      { "turn": 5, "text": "The water reaches your knees.", "sound": "Water slaps against the concrete." },
+      { "turn": 10, "text": "Waist deep now. The current tugs at your belt.", "sound": "The pumps cough twice and fall silent." },
+      { "turn": 14, "text": "Water presses against your ribs. The lift bell rings.", "sound": "The lift bell echoes over the rush of water." },
+      { "turn": 16, "text": "You tip your chin up to breathe. Two turns left.", "sound": "The roar of water fills your ears." },
+      { "turn": 17, "text": "One last breath. Reach the lift this turn!", "sound": "All you hear is your own heartbeat." }
+    ],
+    "fatal": true,
+    "failure": { "title": "You drowned", "text": "The last pocket of air slips out of reach. You drown in the flooded dock." }
+  },
+  "places": {
+    "hoist": {
+      "name": "Hoist",
+      "text": "The last lift is still here. Its reader glows amber.",
+      "north": "grate", "west": "rack", "east": "desk",
+      "south": { "to": "lift", "name": "lift door", "key": "pass" }
+    },
+    "grate": { "name": "Grate", "text": "Black water churns under the mesh.", "north": "bend" },
+    "bend": { "name": "Bend", "text": "Hook marks score the concrete at shoulder height.", "east": "drain" },
+    "drain": { "name": "Drain", "text": "A slit in the wall swallows the floodwater." },
+    "desk": { "name": "Desk", "text": "A tide chart curls up at the edges. The line marked HIGH WATER is above your head." },
+    "rack": {
+      "name": "Tool rack",
+      "text": "Cold air seeps under the south wall.",
+      "south": { "to": "pit", "name": "service hatch", "hidden": true }
+    },
+    "pit": { "name": "Service pit", "east": "lift" },
+    "lift": { "name": "Rescue lift", "text": "The cage rises into daylight. Water pours off the floor in silver sheets." }
+  },
+  "items": {
+    "tin": {
+      "name": "oil tin", "kind": "prop",
+      "aliases": ["oil can", "oilcan", "empty oil tin", "empty oil can", "floating oil tin", "floating oil can"],
+      "at": {
+        "turn": 5, "duration": 3,
+        "arrival": "An empty oil tin bobs into reach. You could grab it before the current carries it away.",
+        "departure": "The current sweeps the oil tin away."
+      },
+      "text": "The oil tin is empty. A split down one side makes it useless for bailing."
+    },
+    "pass": { "at": "desk", "name": "amber key card", "kind": "key", "aliases": ["keycard"] },
+    "sidearm": { "at": "hoist", "name": "pistol", "kind": "gun", "aliases": ["gun"], "rounds": 1, "damage": 2 },
+    "ammo": { "at": "hoist", "name": "ammo box", "kind": "ammo", "amount": 3 },
+    "kit": { "at": "hoist", "name": "health box", "kind": "heal", "aliases": ["medkit"], "amount": 5 },
+    "saw": { "at": "rack", "name": "chainsaw", "kind": "saw", "aliases": ["saw", "chain saw"], "damage": 4 }
+  },
+  "enemy": {
+    "name": "raker", "aliases": ["monster"], "at": "drain",
+    "hp": 4, "damage": 4, "cue": "scraping", "sound": "Three short scrapes. A pause. Three more.",
+    "warning": "A hook swings back.",
+    "miss": "The hook tears through empty air.",
+    "death": "The hook clatters to the floor. Silence."
+  }
+}
