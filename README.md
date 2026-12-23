@@ -8,16 +8,16 @@ Tick Tick is a turn-based text adventure engine. Write a game in a single JSON f
 
 ## Play
 
-Open the [game picker](dist/index.html) after building, or share that single file with friends. Each HTML page includes the picker, all bundled games and their pixel art. Everything works offline.
+Choose an adventure at [tick-tick.com](https://tick-tick.com/) or jump straight into a game below.
 
 Use **Games** to return to the picker and **Resume** to go back to your current turn. **Load game** opens a JSON file from your device. Starting another game or reloading the page clears your current run.
 
-These links start a game directly.
+- [Low Water](https://tick-tick.com/low-water.html) gives you 18 turns to escape. The flood rises 10 cm each turn, even after the raker is gone.
+- [Last Light](https://tick-tick.com/last-light.html) gives you 12 turns to save a freighter closing on the reef at 50 metres a turn. Find the key, climb the stairs, unlock the lamp room and light the lamp. There’s no combat.
+- [Pier Nine](https://tick-tick.com/pier-nine.html) puts you in the boot of a moving car. You’re a private eye with 14 turns to find a way out and two red lights to make your escape.
+- [Cold Orbit](https://tick-tick.com/cold-orbit.html) gives you 52 turns to escape an asteroid prison. The warden framed you for sabotaging the mine. Evade a patrol, get past a robot sentry and reach the surface during one of your friends’ two rescue passes.
 
-- [Low Water](dist/low-water.html) gives you 18 turns to escape. The flood rises 10 cm each turn, even after the raker is gone.
-- [Last Light](dist/last-light.html) gives you 12 turns to save a freighter closing on the reef at 50 metres a turn. Find the key, climb the stairs, unlock the lamp room and light the lamp. There’s no combat.
-- [Pier Nine](dist/pier-nine.html) puts you in the boot of a moving car. You’re a private eye with 14 turns to find a way out and two red lights to make your escape.
-- [Cold Orbit](dist/cold-orbit.html) gives you 52 turns to escape an asteroid prison. The warden framed you for sabotaging the mine. Evade a patrol, get past a robot sentry and reach the surface during one of your friends’ two rescue passes.
+## Play locally
 
 Use Node.js 26 for development, tests and builds. If you use nvm, run `nvm install` in the project root. Both nvm and Netlify read the version from [`.nvmrc`](.nvmrc). Node runs the TypeScript source directly. TypeScript 7 checks the code with `npm run check`.
 
@@ -34,6 +34,8 @@ npm run play -- games/pier-nine.json
 npm run play -- games/cold-orbit.json
 npm run build
 ```
+
+For offline play, open `dist/index.html` after building or share that file with friends. Each HTML page includes the picker, all bundled games and their pixel art.
 
 ## Your first turn
 
