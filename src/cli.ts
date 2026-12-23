@@ -31,7 +31,7 @@ async function play() {
     if (interactive) terminal.prompt()
   }
   terminal.setPrompt(paint('1;33', '› '))
-  console.log(paint('1;33', g.title.toUpperCase()), '· Type “help” for commands.')
+  console.log(paint('1;33', 'Tick Tick'), '·', g.title.toUpperCase(), '· Type “help” for commands.')
   show(lines)
   for await (const input of terminal) {
     if (!interactive) console.log('›', input)

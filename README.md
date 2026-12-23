@@ -1,10 +1,14 @@
-# Text adventures
+# Tick Tick
 
-Each turn-based adventure lives in a single JSON file. The terminal and the offline web page run the same TypeScript engine.
+<img align="right" src="web/tick-tick.png" width="96" height="96" alt="">
+
+*Take your time. It’s running out.*
+
+Tick Tick is a turn-based text adventure engine. Write a game in a single JSON file, play it in the terminal or browser, and share it as a self-contained HTML page.
 
 ## Play
 
-Open the [game picker](dist/index.html) after building, or share that single file with friends. Each HTML page includes the picker, all four games and their pixel art. Everything works offline.
+Open the [game picker](dist/index.html) after building, or share that single file with friends. Each HTML page includes the picker, all bundled games and their pixel art. Everything works offline.
 
 Use **Games** to return to the picker and **Resume** to go back to your current turn. **Load game** opens a JSON file from your device. Starting another game or reloading the page clears your current run.
 
@@ -15,7 +19,7 @@ These links start a game directly.
 - [Pier Nine](dist/pier-nine.html) puts you in the boot of a moving car. You’re a private eye with 14 turns to find a way out and two red lights to make your escape.
 - [Cold Orbit](dist/cold-orbit.html) gives you 52 turns to escape an asteroid prison. The warden framed you for sabotaging the mine. Evade a patrol, get past a robot sentry and reach the surface during one of your friends’ two rescue passes.
 
-To run the CLI or build from source, use Node.js 24 or later. The minimum supported version is 22.18 with native TypeScript execution.
+Use Node.js 26 for development, tests and builds. If you use nvm, run `nvm install` in the project root. Both nvm and Netlify read the version from [`.nvmrc`](.nvmrc). Node runs the TypeScript source directly. TypeScript 7 checks the code with `npm run check`.
 
 ```sh
 npm ci
@@ -65,6 +69,8 @@ In Cold Orbit, the guard display shows **current room → next room**. Keep out 
 
 ## Write an adventure
 
+See [AGENTS.md](AGENTS.md) for a step-by-step guide to designing a puzzle and testing its solution. You can write it yourself or use an AI assistant.
+
 Copy [games/last-light.json](games/last-light.json) for a simple starting point or [games/low-water.json](games/low-water.json) for combat and hidden passages. Edit the copy and load it in the browser, or run `npm run play -- games/my-game.json`. You can also save this complete two-place game as a new JSON file.
 
 ```json
@@ -112,7 +118,7 @@ Use `"kind": "prop"` and a descriptive `text` for an object players can inspect 
 - Give a fixed item a `hidden` message to reveal it on a search of its room. A `key` can be any tool that unlocks a door. Its optional `text` describes it on examination. A door can supply `locked`, `unlocked` and `opened` messages.
 - Give deadline stages a `state` such as `Red light`. Set a door’s `during` to an object with the required `state` and a `blocked` message. The player can prepare the exit early. Crossing it requires the state shown at the start of the action. Repeat a state to allow several chances. An optional `failure.at` place ID moves the player there when time runs out.
 - The top-level `commands` object maps ordinary commands to other ways of saying them. For example, `"up": ["escape", "climb out"]` gives the upward exit two names in that adventure. You can also add `commands` to a place. The engine checks local phrases first, then adventure-wide phrases. Each alias still goes through the normal action checks.
-- To include a new adventure in the shared picker, add its filename without `.json` to the list in [scripts/build.ts](scripts/build.ts) and run `npm run build`. Other game files stay local unless you choose to share them.
+- Use **Load game** to try a new adventure. The maintainer handles adding games to the shared picker separately.
 
 ### Patrols and protective equipment
 
@@ -167,6 +173,10 @@ After a pickup, [pickup.ts](src/engine/pickup.ts) checks the whole inventory for
 
 The first rule pairs `gun` with `ammo` by kind. Changing an item's ID, name, location or quantity in JSON requires no code change. All guns share one loaded round count. To introduce a different effect, such as fitting batteries to a torch, add its item kinds and a pairing rule in the engine. The parser and both interfaces can keep using the existing pickup commands.
 
+## Contribute
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and pull requests. Game contributions contain just one JSON file. Platform changes must preserve every existing game. If a game needs a new platform feature, [open an issue](https://github.com/davesag/tick-tick/issues/new) first so we can discuss it.
+
 ## Develop
 
 | Command | Purpose |
@@ -176,4 +186,4 @@ The first rule pairs `gun` with `ammo` by kind. Changing an item's ID, name, loc
 | `npx playwright install chromium` | Install the test browser if needed. |
 | `npm run test:web` | Build the picker and direct pages, play offline in Chromium and check narrow layouts. |
 
-The engine lives in [src/engine](src/engine). [world.ts](src/engine/world.ts) defines and validates the file format. [scene.ts](src/engine/scene.ts) derives what's visible, audible and reachable. [parser.ts](src/engine/parser.ts) resolves commands against those objects. [game.ts](src/engine/game.ts) applies actions and enemy responses. The original [implementation plan](IMPLEMENTATION_PLAN.md) describes the design and example playthroughs.
+The engine lives in [src/engine](src/engine). [world.ts](src/engine/world.ts) defines and validates the file format. [scene.ts](src/engine/scene.ts) derives what's visible, audible and reachable. [parser.ts](src/engine/parser.ts) resolves commands against those objects. [game.ts](src/engine/game.ts) applies actions and enemy responses.

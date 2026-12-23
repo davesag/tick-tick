@@ -4,12 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Text adventure</title>
+  <title>Tick Tick</title>
+  <meta name="application-name" content="Tick Tick">
+  <meta name="description" content="Play turn-based text adventures in Tick Tick. Take your time. It’s running out.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tick Tick">
+  <meta property="og:description" content="Play turn-based text adventures in Tick Tick. Take your time. It’s running out.">
+  <meta property="og:image" content="https://tick-tick.com/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Tick Tick. Take your time. It’s running out. Pixel art of a harbour at dusk, a detective in the rain and an asteroid mine.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="tick-tick.svg">
+  <link rel="apple-touch-icon" href="tick-tick.png">
   <style>/* CSS */</style>
 </head>
 <body>
   <svg hidden xmlns="http://www.w3.org/2000/svg">
-    <symbol id="waves" viewBox="0 0 24 24"><path d="M1 6q3-4 7 0t8 0t7 0M1 12q3-4 7 0t8 0t7 0M1 18q3-4 7 0t8 0t7 0"/></symbol>
     <symbol id="folder" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v4M3 19l3-7h16l-3 7Z"/></symbol>
     <symbol id="reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></symbol>
     <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17h.01"/></symbol>
@@ -21,7 +32,10 @@
     <symbol id="lock" viewBox="0 0 24 24"><path d="M5 10h14v11H5ZM8 10V7a4 4 0 1 1 8 0v3"/></symbol>
   </svg>
   <header>
-    <div id="brand" class="brand"><svg><use href="#waves"/></svg><span>Text adventure</span></div>
+    <div id="brand" class="brand" role="img" aria-label="Tick Tick">
+      <img src="tick-tick.svg" width="40" height="40" alt="">
+      <span>Tick</span> <span>Tick</span>
+    </div>
     <button id="games" hidden><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></svg>Games</button>
     <nav>
       <button id="resume" hidden>Resume</button>
@@ -33,7 +47,7 @@
   </header>
   <main id="library" hidden>
     <h1 id="choose" tabindex="-1">Choose a game</h1>
-    <p>Type a command or tap a suggestion. Take your time between turns.</p>
+    <p>Take your time. It’s running out.</p>
     <div id="cards"></div>
   </main>
   <main id="adventure" data-start="" hidden>

@@ -13,6 +13,8 @@ const picker = get('file') as HTMLInputElement
 const dialog = get('prompt') as HTMLDialogElement
 const library = get('library')
 const adventure = get('adventure')
+const brand = get('brand')
+const systemName = document.title
 const history: string[] = []
 let index = 0
 let game: Adventure
@@ -25,7 +27,7 @@ function paragraph(parent: HTMLElement, text: string, tone = '') {
   parent.append(p)
 }
 
-function lettering(element: HTMLElement, name: string) {
+function lettering(element: HTMLElement, name: string, minLength = 5) {
   element.textContent = name
   element.setAttribute('aria-label', name)
   // Pixel lettering for short titles. Other scripts and longer names use the system face.
@@ -36,7 +38,7 @@ function lettering(element: HTMLElement, name: string) {
     T:'v444444',U:'hhhhhhe',V:'hhhhha4',W:'hhhllla',X:'hha4ahh',Y:'hha4444',Z:'v1248gv',' ':'0000000'
   }
   const letters = [...name.toUpperCase()]
-  if (letters.length < 5 || letters.length > 13 || !letters.every(c => font[c])) return
+  if (letters.length < minLength || letters.length > 13 || !letters.every(c => font[c])) return
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   const path = document.createElementNS(svg.namespaceURI, 'path')
   let d = ''
@@ -129,6 +131,7 @@ function suggestions() {
 function status() {
   const s = result.session
   const playing = !result.quit && s.outcome === 'playing'
+  brand.classList.toggle('odd', s.turn % 2 === 1)
   adventure.classList.toggle('in-progress', playing && s.turn > 0)
   const guard = patrolStatus(game, s)
   const patrol = get('patrol')
@@ -282,11 +285,10 @@ function loadFile(json: string) {
 function showLibrary(show: boolean) {
   library.hidden = !show
   adventure.hidden = show
-  get('brand').hidden = !show
   get('games').hidden = show
   get('restart').hidden = show
   get('resume').hidden = !show || !result
-  document.title = show ? 'Choose a game · Text adventure' : game.title
+  document.title = show ? systemName : `${game.title} · ${systemName}`
   if (show) {
     if (!get('cards').childElementCount) buildCards()
     get('choose').focus({ preventScroll: true })
@@ -337,6 +339,7 @@ picker.onchange = async () => {
   }
 }
 
+for (const word of brand.querySelectorAll('span')) lettering(word, word.textContent, 4)
 const initial = adventure.dataset.start
 if (initial) loadFile(ADVENTURES[initial])
 else showLibrary(true)

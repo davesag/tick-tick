@@ -666,11 +666,31 @@ test('a closed door blocks sight, sound and pursuit until opened', () => {
   assert.match(report(opened), /raker/)
 })
 
+function loadExample(file: string) {
+  const block = readFileSync(file, 'utf8').match(/```json\r?\n([\s\S]*?)\r?\n```/)
+  assert.ok(block, `Missing JSON example in ${file}`)
+  return load(block[1])
+}
+
 test('the tiny README adventure can be pasted into a file and played', () => {
-  const json = readFileSync('README.md', 'utf8').split('```json\n')[1].split('```')[0]
-  const game = load(json)
+  const game = loadExample('README.md')
   assert.equal(deadlineStatus(game, start(game).session), undefined)
   assert.equal(run('wait/'.repeat(24) + 'take pass/unlock gate/open it/east', game).session.outcome, 'escaped')
+})
+
+test('the AGENTS.md walkthrough catches the tram in six turns or on the final turn', () => {
+  const game = loadExample('AGENTS.md')
+  const ready = run('lift timetable/take it/tap pass/open it', game)
+  assert.equal(ready.session.turn, 4)
+  const early = run('board tram', game, ready)
+  assert.equal(early.advanced, false)
+  assert.match(report(early), /Wait for the tram/)
+  const ride = run('wait/board tram', game, ready)
+  assert.equal(ride.session.outcome, 'escaped')
+  assert.equal(ride.session.turn, 6)
+  assert.equal(run('wait/wait/wait/board tram', game, ready).session.outcome, 'escaped')
+  const missed = run('wait/wait/wait/wait', game, ready)
+  assert.equal(outcomeTitle(game, missed.session), 'Stranded')
 })
 
 test('malformed games fail with useful paths', () => {
@@ -699,6 +719,7 @@ test('CLI reads piped commands, loads a selected file and rejects invalid data b
     input: 's\nget key\nn\nu\nunlock door\nopen gate\ne\nlight lamp\nquit\n', encoding: 'utf8'
   })
   assert.equal(result.status, 0)
+  assert.match(result.stdout, /^Tick Tick · LAST LIGHT/)
   assert.match(result.stdout, /Ship to reef 550 m · 11 turns left/)
   assert.match(result.stdout, /Ship saved in 8 turns/)
   assert.doesNotMatch(result.stdout, /HP|loaded/)

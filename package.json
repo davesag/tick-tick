@@ -1,9 +1,9 @@
 {
-  "name": "low-water",
+  "name": "tick-tick",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": { "node": "26.x" },
   "scripts": {
     "play": "node src/cli.ts",
     "check": "tsc --noEmit",
@@ -15,9 +15,9 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@types/node": "^24.13.3",
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.1",
     "playwright": "^1.66.1",
-    "typescript": "~5.9.3"
+    "typescript": "~7.1.2"
   }
 }

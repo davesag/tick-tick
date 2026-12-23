@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 import { load } from '../src/engine/game.ts'
 
@@ -21,11 +21,18 @@ const { outputFiles } = await build({
 })
 const js = outputFiles[0].text.replace(/<\/script/gi, '<\\/script')
 const css = await readFile('web/style.css', 'utf8')
+const icon = await readFile('web/tick-tick.svg')
+const touchIcon = await readFile('web/tick-tick.png')
 const template = (await readFile('web/template.html', 'utf8'))
+  .replaceAll('tick-tick.svg', `data:image/svg+xml;base64,${icon.toString('base64')}`)
+  .replace('tick-tick.png', `data:image/png;base64,${touchIcon.toString('base64')}`)
   .replace('/* CSS */', () => css)
   .replace('/* GAME */', () => js)
 
 await mkdir('dist', { recursive: true })
+await copyFile('web/social-preview.png', 'dist/social-preview.png')
+await writeFile('dist/apple-touch-icon.png', touchIcon)
+await writeFile('dist/favicon.svg', icon)
 for (const game of ['', ...Object.keys(games)]) {
   const path = `dist/${game || 'index'}.html`
   await writeFile(path, template.replace('data-start=""', `data-start="${game}"`))

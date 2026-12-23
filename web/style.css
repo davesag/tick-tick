@@ -48,9 +48,14 @@ nav button { padding: 9px 0 }
   letter-spacing: .12em;
   text-transform: uppercase;
 }
-.brand { color: var(--paper); gap: 13px; font-size: 13px }
-.brand svg { color: var(--amber); width: 26px; height: 26px; stroke-width: 2.6 }
-#games { color: var(--paper); font-size: 14px }
+.brand { color: #fff3d7; gap: 10px; white-space: nowrap }
+.brand img { margin-right: 2px }
+.brand span svg { width: auto; height: 18px; fill: currentColor; stroke: none; filter: drop-shadow(0 2px #285063) }
+.brand:not(.odd) span:first-of-type, .brand.odd span:last-of-type { color: var(--amber) }
+#games {
+  color: var(--paper); font-size: 14px; margin-right: auto; margin-left: 16px;
+  border-left: 1px solid var(--rule); padding: 4px 0 4px 24px;
+}
 #games svg, #resume { color: var(--amber) }
 #games:hover { color: var(--amber) }
 #library { padding-top: clamp(30px, 8vh, 90px); border-top: 1px solid var(--rule) }
@@ -251,8 +256,10 @@ dialog p { margin: 14px 0; font-size: 15px; overflow-wrap: anywhere }
   header { padding: 0 14px; height: 52px }
   nav { font-size: 12px; gap: 16px }
   nav button { gap: 5px }
-  .brand span { display: none }
-  #games { font-size: 12px; gap: 5px }
+  .brand { gap: 7px }
+  .brand img { width: 32px; height: 32px; margin-right: 0 }
+  .brand span svg { height: 13px }
+  #games { font-size: 12px; gap: 5px; margin-left: 6px; padding-left: 15px }
   #library { padding: 22px 14px }
   #choose svg:not([hidden]) { max-width: 290px }
   #library > p { margin: 15px 0 20px; font-size: 13px }
@@ -305,15 +312,25 @@ dialog p { margin: 14px 0; font-size: 15px; overflow-wrap: anywhere }
   #patrol { font-size: 12px; padding: 5px 0 }
 }
 @media (max-width: 510px) {
+  .brand:has(+ #games:not([hidden])) { display: grid; grid-template-columns: auto auto; gap: 0 6px }
+  .brand img { grid-row: span 2 }
+  .brand:has(+ #games:not([hidden])) span svg { height: 10px }
+  #games svg:not([hidden]) { display: none }
+  #games { margin-left: auto; margin-right: 6px; padding-left: 0; border: 0 }
   #state { padding-right: 6px }
   #deadline:has(#state:not([hidden])) .track { margin: 0 }
   #suggestions { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)) }
   #suggestions button { padding: 4px; font-size: 12px }
 }
-@media (max-width: 375px) {
-  header { padding: 0 10px }
+@media (max-width: 430px) {
+  header { padding: 0 10px; gap: 8px }
+  #games { margin-right: 3px }
+  .brand { gap: 5px }
+  .brand span svg { height: 11px }
   nav { gap: 11px }
   nav button svg:not([hidden]) { display: none }
+}
+@media (max-width: 375px) {
   #deadline:has(#state:not([hidden])) { font-size: 11px; gap: 5px }
   #deadline:has(#state:not([hidden])) .track { visibility: hidden }
 }
