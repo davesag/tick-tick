@@ -1,5 +1,6 @@
 import type { Adventure, Direction } from './world.ts'
 import { usableWeapons, type Ref, type Session } from './scene.ts'
+import { clean, phrase } from './phrases.ts'
 
 type Verb = 'move' | 'look' | 'listen' | 'examine' | 'take' | 'takeAll' | 'wear' | 'load' | 'search' | 'open' | 'unlock' |
   'use' | 'activate' | 'attack' | 'start' | 'shoot' | 'saw' | 'punch' | 'wait' | 'help' | 'inventory' | 'cancel' | 'restart' | 'quit'
@@ -10,7 +11,7 @@ type Request = {
 }
 export type Question = { request: Request, slot: Slot, ids: string[] }
 export type Action = { verb: Verb, dir?: Direction, noun?: Ref, other?: Ref }
-type Result = Action | { message: string, question?: Question }
+type Result = Action | { verb: 'quest', id: string } | { verb: 'journal' } | { message: string, question?: Question }
 
 const compass = new Map<string, Direction>()
 for (const [dir, words] of Object.entries({
@@ -19,10 +20,6 @@ for (const [dir, words] of Object.entries({
   up: 'u up upstairs above', down: 'd down downstairs below'
 })) {
   for (const word of words.split(' ')) compass.set(word, dir as Direction)
-}
-
-function clean(s: string) {
-  return s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^(?:please |a |an |the )+/, '')
 }
 
 function direction(s: string) {
@@ -134,16 +131,19 @@ function ask(request: Request, slot: Slot, choices: Ref[]): Result {
 // then apply the same visibility, inventory and timing checks as typed commands.
 function expand(text: string, commands: Adventure['commands']) {
   if (!commands) return
-  const phrase = (s: string) => clean(s).replace(/\b(?:a|an|the|my) /g, '')
   const query = phrase(text)
   for (const [command, aliases] of Object.entries(commands)) {
     if (aliases.some(alias => phrase(alias) === query)) return clean(command)
   }
 }
 
-export function parse(input: string, s: Session, refs: Ref[], commands?: Adventure['commands'], local?: Adventure['commands']): Result {
+export function parse(input: string, s: Session, refs: Ref[], g: Adventure): Result {
   const text = input.trim() === '?' ? 'help' : clean(input)
-  let request = recognise(expand(text, local) ?? expand(text, commands) ?? text)
+  const command = expand(text, g.places[s.at].commands) ?? expand(text, g.commands) ?? text
+  if (/^(?:quests?|journal)$/.test(command) && Object.keys(g.quests).length) return { verb: 'journal' }
+  const task = g.questCommands[s.at][phrase(command)]
+  if (task) return { verb: 'quest', id: task }
+  let request = recognise(command)
   const q = s.question
   if (!request && q) {
     const choices = q.ids.map(id => refs.find(r => r.id === id)!)

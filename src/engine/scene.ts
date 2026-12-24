@@ -7,6 +7,7 @@ export interface Session {
   hp: number
   ammo: number
   items: Record<string, string> // place ID, $held, $worn or $spent
+  completed: string[] // quest IDs in completion order
   doors: Record<string, 'hidden' | 'locked' | 'closed' | 'open'>
   enemy?: { at: string, hp: number, mark?: string }
   focus?: string
@@ -47,22 +48,52 @@ export function hasCombat(g: Adventure) {
   return !!g.enemy || Object.values(g.items).some(i => i.kind === 'gun' || i.kind === 'saw' || i.kind === 'ammo')
 }
 
+export function entryBlock(g: Adventure, s: Session, to: string) {
+  const rule = g.places[to].requires
+  if (rule && !s.completed.includes(rule.quest)) return rule.blocked
+}
+
+export function questBlock(g: Adventure, s: Session, id: string) {
+  const task = g.quests[id]
+  if (s.completed.includes(id)) return 'You’ve already done that.'
+  if (task.after && !s.completed.includes(task.after)) return task.blocked ?? 'You can’t do that yet.'
+  if (task.item && s.items[task.item] !== '$held' && s.items[task.item] !== '$worn') {
+    return task.blocked ?? `You need to be carrying the ${g.items[task.item].name}.`
+  }
+}
+
+export function goalBlock(g: Adventure, s: Session) {
+  if (typeof g.goal !== 'string' && g.goal.key && s.items[g.goal.key] !== '$held') {
+    return g.goal.locked ?? `You need the ${g.items[g.goal.key].name}.`
+  }
+}
+
 // One step per committed turn. Everyone sees the same next move before acting.
 export function patrolStatus(g: Adventure, s: Session) {
-  if (!g.patrol) return
-  const { route, passes, carries, name } = g.patrol
-  const at = route[s.turn % route.length]
-  const next = route[(s.turn + 1) % route.length]
-  const pickup = g.items[carries].at === s.at && !Object.hasOwn(s.items, carries)
+  const guard = g.patrol
+  if (!guard) return
+  const { route, name } = guard
+  const passes = 'passes' in guard ? guard.passes : undefined
+  const pickup = 'carries' in guard && g.items[guard.carries].at === s.at && !Object.hasOwn(s.items, guard.carries)
   const nearby = pickup || route.includes(s.at) || Object.values(g.exits[s.at]).some(link =>
     route.includes(link.to) && (!link.door || link.to === passes))
-  const label = `${cap(name)} · ${g.places[at].name} → ${g.places[next].name}`
-  return { at, next, nearby, label, reachable: pickup && at === passes, incoming: next === s.at }
+  if ('until' in guard) {
+    if (s.completed.includes(guard.until)) return
+    if (!questBlock(g, s, guard.until)) {
+      const at = g.quests[guard.until].at
+      return { at, next: at, nearby, label: guard.waiting, safe: true, reachable: false, incoming: false }
+    }
+  }
+  const at = route[s.turn % route.length]
+  const next = route[(s.turn + 1) % route.length]
+  const resting = 'resting' in guard && at === route[0] && next === at && guard.resting
+  const label = resting || `${cap(name)} · ${g.places[at].name} → ${g.places[next].name}`
+  return { at, next, nearby, label, safe: false, reachable: pickup && at === passes, incoming: next === s.at }
 }
 
 // Derive both rising and falling gauges from the one clock used by all actions.
 export function deadlineStatus(g: Adventure, s: Session) {
-  if (!g.deadline) return
+  if (!g.deadline || (g.deadline.until && s.completed.includes(g.deadline.until))) return
   const { name, turns, step, unit, stages } = g.deadline
   const remaining = turns - s.turn
   const value = (step > 0 ? s.turn : remaining) * Math.abs(step)
@@ -85,13 +116,13 @@ export function outcomeTitle(g: Adventure, s: Session) {
   if (s.outcome === 'escaped') return 'Escaped'
   if (s.outcome === 'won' && typeof g.goal !== 'string') return g.goal.success.title
   if (s.outcome === 'failed' || s.outcome === 'dead') {
-    return g.deadline && s.turn === g.deadline.turns ? g.deadline.failure.title : 'You died'
+    return deadlineStatus(g, s)?.remaining === 0 ? g.deadline!.failure.title : 'You died'
   }
 }
 
 function passage(g: Adventure, s: Session, from: string, dir: Direction) {
   const link = g.exits[from][dir]
-  if (link && (!link.door || s.doors[link.door] === 'open')) return link.to
+  if (link && !entryBlock(g, s, link.to) && (!link.door || s.doors[link.door] === 'open')) return link.to
 }
 
 // Sound and pursuit can turn corners. Fixed direction order breaks equal-length ties.
@@ -133,12 +164,16 @@ export function scope(g: Adventure, s: Session): Ref[] {
     const where = at === '$held' || at === '$worn' ? { distance: 0, held: true } : visible.get(at)
     if (where) {
       const { name, aliases, kind, at: placement } = g.items[id]
-      const arrived = typeof placement !== 'string' && placement.turn === s.turn
+      if (kind === 'fixture') {
+        if (at === s.at) refs.push({ type: 'fixture', id, name, aliases, distance: 0 })
+        continue
+      }
+      const arrived = typeof placement !== 'string' && 'turn' in placement && placement.turn === s.turn
       const weapon = kind === 'gun' || kind === 'saw' ? kind : undefined
       refs.push({ type: 'item', id, name, aliases, weapon, arrived, ...where })
     }
   }
-  if (g.patrol) {
+  if (g.patrol && 'carries' in g.patrol) {
     const id = g.patrol.carries
     const item = g.items[id]
     if (item.at === s.at && !Object.hasOwn(s.items, id)) {
@@ -153,7 +188,7 @@ export function scope(g: Adventure, s: Session): Ref[] {
   if (typeof g.goal !== 'string' && g.goal.at === s.at) {
     refs.push({ type: 'fixture', id: '$goal', name: g.goal.name, aliases: g.goal.aliases, distance: 0 })
   }
-  if (g.deadline) {
+  if (g.deadline && deadlineStatus(g, s)) {
     refs.push({ type: 'deadline', id: '$deadline', name: g.deadline.name, aliases: g.deadline.aliases, distance: 0 })
   }
   return refs
@@ -191,7 +226,7 @@ export function detail(g: Adventure, s: Session, ref: Ref): string {
     return `${name} — ${s.doors[ref.id]}, ${towards(ref.dir!)}.`
   }
   if (ref.type === 'enemy') return `${name} — ${s.enemy!.hp} HP, ${bearing(ref)}.`
-  if (ref.type === 'fixture') return `${name} — ready. Try “activate ${ref.name}”.`
+  if (ref.id === '$goal') return goalBlock(g, s) ?? `${name} — ready. Try “activate ${ref.name}”.`
   if (ref.type === 'deadline') {
     const clock = deadlineStatus(g, s)!
     return `${name} — ${clock.value}. ${clock.stage?.text ?? ''}`.trim()
@@ -200,7 +235,7 @@ export function detail(g: Adventure, s: Session, ref: Ref): string {
   if (ref.guarded) return `The ${ref.name} is on the ${g.patrol!.name}’s belt. Wait for them to pass.`
   switch (obj.kind) {
     case 'wearable': return s.items[ref.id] === '$worn' ? obj.worn : obj.text
-    case 'prop': return obj.text
+    case 'prop': case 'fixture': return obj.text
     case 'gun': return `${name} — ${rounds(ref.held ? s.ammo : obj.rounds)} loaded, ${obj.damage} damage per shot.`
     case 'ammo': return `${name} — contains ${rounds(obj.amount)}.`
     case 'heal': return `${name} — restores up to ${obj.amount} HP.`
@@ -218,8 +253,10 @@ export function view(g: Adventure, s: Session, only?: Direction): Line[] {
   const room = g.places[s.at]
   const lines: Line[] = []
   if (!only) {
-    if (room.text) lines.push(line(room.text))
-    const fixture = refs.find(r => r.type === 'fixture')
+    const change = s.completed.findLast(id => g.quests[id].at === s.at && g.quests[id].roomText)
+    const text = change ? g.quests[change].roomText : room.text
+    if (text) lines.push(line(text))
+    const fixture = refs.find(r => r.id === '$goal')
     if (fixture) lines.push(line(detail(g, s, fixture), 'hint'))
     const here = refs.filter(r => r.type === 'item' && !r.distance && !r.held && !r.guarded)
     if (here.length) lines.push(line(`Within reach, you see ${list.format(here.map(r => article(r.name)))}.`))
@@ -231,6 +268,11 @@ export function view(g: Adventure, s: Session, only?: Direction): Line[] {
     if (!link || (link.door && s.doors[link.door] === 'hidden')) continue
     if (link.door && s.doors[link.door] !== 'open') {
       ways.push(`${cap(dir)}, the ${g.doors[link.door].name} is ${s.doors[link.door]}.`)
+      continue
+    }
+    const blocked = entryBlock(g, s, link.to)
+    if (blocked) {
+      ways.push(`${cap(dir)} — ${blocked}`)
       continue
     }
     const objects = refs.filter(r => r.type === 'item' && r.dir === dir)

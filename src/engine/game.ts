@@ -2,7 +2,8 @@ import { directions, type Adventure } from './world.ts'
 import { parse, type Action } from './parser.ts'
 import { loadStatus, pickUp, withinReach } from './pickup.ts'
 import {
-  bearing, cap, deadlineStatus, detail, hasCombat, hearing, inventory, line, lower, passageWarning, patrolStatus, rounds, route, scope, towards, view,
+  bearing, cap, deadlineStatus, detail, entryBlock, goalBlock, hasCombat, hearing, inventory, line, lower,
+  passageWarning, patrolStatus, questBlock, rounds, route, scope, towards, view,
   type Line, type Ref, type Session
 } from './scene.ts'
 
@@ -25,7 +26,11 @@ export function help(g: Adventure) {
     'Unlock a door with a key, open it, then move through. Use “it” for your last target.'
   ]
   if (typeof g.goal !== 'string') tips.push(`In the ${lower(g.places[g.goal.at].name)}, try “activate ${g.goal.name}”.`)
-  if (g.patrol) tips.push(`The ${g.patrol.name} moves once per turn. Avoid both places shown on the patrol display. Wait in a side room to let them pass.`)
+  if (g.patrol) {
+    tips.push(`Avoid both places shown on the patrol display. Wait off the route to let the ${g.patrol.name} pass.`)
+    if ('until' in g.patrol) tips.push(`When the ${g.patrol.name} is waiting for an item, you can approach safely to complete the quest.`)
+  }
+  if (Object.keys(g.quests).length) tips.push('Follow clues in each place. Completing a quest takes one turn. Type “quests” to review completed actions and the latest success message for free.')
   if (Object.values(g.items).some(i => i.kind === 'wearable')) tips.push('Take clothing first, then put it on with “wear” and its name.')
   if (hasCombat(g)) tips.push(
     'Ammo loads automatically. Type “reload” to check for free.',
@@ -34,7 +39,9 @@ export function help(g: Adventure) {
       ? 'Try “shoot”, “start chainsaw” or “attack with chainsaw”. Move to dodge a warned strike.'
       : 'Try “shoot” or “punch”. Move to dodge a warned strike.'
   )
-  if (g.deadline) tips.push(`You have ${g.deadline.turns} turns in total. You can still win on the last turn.`)
+  if (g.deadline) tips.push(g.deadline.until
+    ? `Finish the timed quest by turn ${g.deadline.turns} to stop the countdown. Then keep playing to reach your goal.`
+    : `You have ${g.deadline.turns} turns in total. You can still win on the last turn.`)
   tips.push('Wait lets a turn pass. Inventory (i), help (?) and clarifications are free. Use cancel, restart or quit at any time.')
   return tips
 }
@@ -42,10 +49,11 @@ export function help(g: Adventure) {
 export function start(g: Adventure): Result {
   const s: Session = {
     turn: 0, at: g.start, hp: g.hp, ammo: 0, outcome: 'playing',
-    items: {}, doors: {}
+    items: {}, doors: {}, completed: []
   }
+  const carried = g.patrol && 'carries' in g.patrol ? g.patrol.carries : undefined
   for (const [id, item] of Object.entries(g.items)) {
-    if (typeof item.at === 'string' && !item.hidden && id !== g.patrol?.carries) s.items[id] = item.at
+    if (typeof item.at === 'string' && !item.hidden && id !== carried) s.items[id] = item.at
   }
   for (const [id, door] of Object.entries(g.doors)) {
     s.doors[id] = door.hidden ? 'hidden' : door.key ? 'locked' : 'closed'
@@ -63,6 +71,22 @@ export function start(g: Adventure): Result {
 // A string is a refusal. Only a successful action commits the draft and spends a turn.
 type Effect = { lines: Line[], focus?: string, won?: boolean, failure?: { title: string, text: string } } | string
 const done = (message: string, focus?: string): Effect => ({ lines: [line(message)], focus })
+
+function completeQuest(g: Adventure, s: Session, id: string): Effect {
+  const blocked = questBlock(g, s, id)
+  if (blocked) return blocked
+  const task = g.quests[id]
+  s.completed.push(id)
+  if (task.item && task.consume) s.items[task.item] = '$spent'
+  const lines = [line(task.text, 'success')]
+  const rewards = Object.entries(g.items)
+    .filter(([, { at }]) => typeof at !== 'string' && 'quest' in at && at.quest === id)
+    .map(([id, item]) => ({ id, name: item.name }))
+  if (!rewards.length) return { lines }
+  const result = pickUp(g, s, rewards)
+  if (typeof result === 'string') return result
+  return { lines: [...lines, ...result.lines], focus: result.focus }
+}
 
 function unlock(g: Adventure, s: Session, door: Ref | undefined, key?: Ref): Effect {
   if (door?.type !== 'door') return 'Which door do you want to unlock?'
@@ -105,9 +129,11 @@ function attack(g: Adventure, s: Session, refs: Ref[], kind: 'gun' | 'saw' | 'pu
 
 function act(g: Adventure, s: Session, a: Action, refs: Ref[]): Effect {
   const { noun, other, dir } = a
-  if (noun?.type === 'fixture' && !other && typeof g.goal !== 'string' &&
-      (a.verb === 'activate' || a.verb === 'use' || a.verb === 'start')) {
-    return { lines: [line(g.goal.success.text, 'success')], won: true }
+  if (noun?.type === 'fixture' && !other && (a.verb === 'activate' || a.verb === 'use' || a.verb === 'start')) {
+    if (noun.id === '$goal' && typeof g.goal !== 'string') {
+      return goalBlock(g, s) ?? { lines: [line(g.goal.success.text, 'success')], won: true }
+    }
+    return done(detail(g, s, noun), noun.id)
   }
   switch (a.verb) {
     case 'move': {
@@ -122,6 +148,8 @@ function act(g: Adventure, s: Session, a: Action, refs: Ref[]): Effect {
       }
       const blocked = link.door && passageWarning(g, s, link.door)
       if (blocked) return blocked.risk ? { lines: [], failure: blocked.risk } : blocked.message
+      const denied = entryBlock(g, s, link.to)
+      if (denied) return denied
       if (s.enemy?.at === link.to) return `The ${g.enemy!.name} blocks your path.`
       s.at = link.to
       const room = g.places[s.at]
@@ -137,6 +165,7 @@ function act(g: Adventure, s: Session, a: Action, refs: Ref[]): Effect {
     case 'listen': {
       const guard = patrolStatus(g, s)
       if (guard?.nearby) {
+        if (guard.safe || guard.at === guard.next) return { lines: [line(guard.label, 'sound')] }
         const text = `Footsteps in the ${lower(g.places[guard.at].name)}, heading for the ${lower(g.places[guard.next].name)}.`
         return { lines: [line(text, 'sound')] }
       }
@@ -237,7 +266,7 @@ function act(g: Adventure, s: Session, a: Action, refs: Ref[]): Effect {
 // Passing items arrive where the player is, then stay in that room until taken or lost.
 function passingItems(g: Adventure, s: Session, lines: Line[]) {
   for (const [id, { at }] of Object.entries(g.items)) {
-    if (typeof at === 'string') continue
+    if (typeof at === 'string' || !('turn' in at)) continue
     if (s.turn === at.turn) {
       s.items[id] = s.at
       lines.push(line(at.arrival))
@@ -251,7 +280,7 @@ function passingItems(g: Adventure, s: Session, lines: Line[]) {
 function patrolCue(g: Adventure, s: Session, lines: Line[]) {
   const guard = patrolStatus(g, s)
   if (!guard || !g.patrol) return
-  if (guard.reachable) lines.push(line(g.patrol.passing, 'success'))
+  if (guard.reachable && 'passing' in g.patrol) lines.push(line(g.patrol.passing, 'success'))
   if (guard.incoming) lines.push(line(`The ${g.patrol.name} is coming here next turn. Move now!`, 'danger'))
 }
 
@@ -286,7 +315,7 @@ function respond(g: Adventure, s: Session, lines: Line[]) {
 export function step(g: Adventure, previous: Session, input: string): Result {
   const s = structuredClone(previous)
   const refs = scope(g, s)
-  const action = parse(input, s, refs, g.commands, g.places[s.at].commands)
+  const action = parse(input, s, refs, g)
   delete s.question
   const free = (...lines: Line[]): Result => ({ session: s, lines, advanced: false })
   if ('message' in action) {
@@ -296,6 +325,11 @@ export function step(g: Adventure, previous: Session, input: string): Result {
   if (action.verb === 'restart') return { ...start(g), restarted: true }
   if (action.verb === 'quit') return { ...free(line('Session ended.')), quit: true }
   if (action.verb === 'help') return free(...help(g).map(t => line(t, 'hint')))
+  if (action.verb === 'journal') {
+    const log = s.completed.map(id => line(`✓ ${cap(g.quests[id].command)}`, 'success'))
+    const last = s.completed.at(-1)
+    return free(line(g.intro, 'hint'), ...log, ...(last ? [line(g.quests[last].text)] : []))
+  }
   if (action.verb === 'cancel') return free(line('Cancelled.', 'hint'))
   if (action.verb === 'load') return free(line(loadStatus(s, refs, action.noun)))
   if (action.verb === 'inventory') {
@@ -304,14 +338,14 @@ export function step(g: Adventure, previous: Session, input: string): Result {
   }
   if (s.outcome !== 'playing') return free(line('Type “restart” to play again or “quit” to finish.', 'hint'))
 
-  const result = act(g, s, action, refs)
+  const result = action.verb === 'quest' ? completeQuest(g, s, action.id) : act(g, s, action, refs)
   if (typeof result === 'string') return free(line(result, 'hint'))
   const { lines, focus } = result
   if (focus) s.focus = focus
   s.turn++
   // The guard sees someone who enters their room, swaps places or stays in their path.
   const guard = patrolStatus(g, previous)
-  const caught = guard && (guard.at === s.at || guard.next === s.at)
+  const caught = guard && !guard.safe && (guard.at === s.at || guard.next === s.at)
   const failure = result.failure ?? (caught ? g.patrol?.caught : undefined)
   // The player gets the full final turn. Resolve just one ending before any enemy response.
   if (failure) {
@@ -325,7 +359,7 @@ export function step(g: Adventure, previous: Session, input: string): Result {
   } else if (result.won && typeof g.goal !== 'string') {
     s.outcome = 'won'
     lines.push(line(`${g.goal.success.title} in ${s.turn} turns. Play again with “restart”.`, 'success'))
-  } else if (g.deadline && s.turn >= g.deadline.turns) {
+  } else if (g.deadline && deadlineStatus(g, s)?.remaining === 0) {
     s.outcome = g.deadline.fatal ? 'dead' : 'failed'
     if (g.deadline.fatal) s.hp = 0
     const { at, text } = g.deadline.failure

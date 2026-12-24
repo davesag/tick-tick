@@ -1,6 +1,9 @@
 import { help, inventory, load, start, step, type Adventure, type Line, type Result } from '../src/engine/game.ts'
 import { directions } from '../src/engine/world.ts'
-import { cap, deadlineStatus, hasCombat, outcomeTitle, passageWarning, patrolStatus, scope, usableWeapons } from '../src/engine/scene.ts'
+import {
+  cap, deadlineStatus, entryBlock, goalBlock, hasCombat, outcomeTitle, passageWarning, patrolStatus,
+  questBlock, scope, usableWeapons
+} from '../src/engine/scene.ts'
 import { withinReach } from '../src/engine/pickup.ts'
 import { drawBanner, setBanner, updateBanner } from './banners/index.ts'
 
@@ -92,15 +95,23 @@ function suggestions() {
     if (s.enemy?.mark) {
       const escape = (['west', 'east', 'south', 'north', 'up', 'down'] as const).find(dir => {
         const link = game.exits[s.at][dir]
-        return link && link.to !== s.enemy?.at && link.to !== guard?.at && link.to !== guard?.next &&
+        return link && !entryBlock(game, s, link.to) && link.to !== s.enemy?.at &&
+          (guard?.safe || (link.to !== guard?.at && link.to !== guard?.next)) &&
           (!link.door || (s.doors[link.door] === 'open' && !passageWarning(game, s, link.door)))
       })
       if (escape) options.push(escape === 'west' ? 'duck left' : escape === 'east' ? 'duck right' : escape)
     }
     if (foe.distance === 1 && !saw) options.push('punch')
   }
-  const fixture = refs.find(r => r.type === 'fixture')
-  if (fixture) options.unshift(`activate ${fixture.name}`)
+  const local = game.places[s.at].commands
+  const suggest = (command: string) => local?.[command]?.[0] ?? game.commands?.[command]?.[0] ?? command
+  for (const [id, task] of Object.entries(game.quests)) {
+    if (task.at === s.at && !questBlock(game, s, id)) options.push(task.command)
+  }
+  for (const fixture of refs.filter(r => r.type === 'fixture')) {
+    if (fixture.id !== '$goal') options.push(suggest(`use ${fixture.name}`))
+    else if (!goalBlock(game, s)) options.unshift(suggest(`activate ${fixture.name}`))
+  }
   const clothing = refs.find(r => r.held && s.items[r.id] === '$held' && game.items[r.id].kind === 'wearable')
   if (clothing) options.push(`wear ${clothing.name}`)
   const door = refs.find(r => r.type === 'door' && s.doors[r.id] !== 'open')
@@ -112,13 +123,13 @@ function suggestions() {
   const pickup = nearby.find(r => r.arrived) ?? nearby[0]
   if (pickup) {
     const command = `take ${pickup.name}`
-    options.push(game.places[s.at].commands?.[command]?.[0] ?? game.commands?.[command]?.[0] ?? command)
+    options.push(suggest(command))
   }
   if (nearby.length > 1) options.push('take all')
-  if (!hasCombat(game)) {
+  if (!hasCombat(game) && !game.patrol) {
     for (const dir of directions) {
       const link = game.exits[s.at][dir]
-      if (!link || (link.door && s.doors[link.door] !== 'open')) continue
+      if (!link || entryBlock(game, s, link.to) || (link.door && s.doors[link.door] !== 'open')) continue
       if (link.door && passageWarning(game, s, link.door)) options.push('wait')
       else options.push(game.places[s.at].commands?.[dir]?.[0] ?? game.commands?.[dir]?.[0] ?? (dir === 'up' || dir === 'down' ? `go ${dir}stairs` : `go ${dir}`))
     }
@@ -179,10 +190,12 @@ function status() {
     const label = closed ? game.doors[link.door!].name : game.places[link.to].name
     const button = commandButton(dir, cap(label))
     const blocked = !closed && link.door ? passageWarning(game, s, link.door) : undefined
-    const unsafe = !closed && (guard?.at === link.to || guard?.next === link.to)
+    const denied = entryBlock(game, s, link.to)
+    const unsafe = !closed && !denied && !guard?.safe && (guard?.at === link.to || guard?.next === link.to)
     button.classList.toggle('unsafe', !!blocked?.risk || unsafe)
-    button.disabled = !playing || (!!blocked && !blocked.risk)
-    if (unsafe) button.title = 'The guard will catch you here.'
+    button.disabled = !playing || !!denied || (!!blocked && !blocked.risk)
+    if (unsafe) button.title = `The ${game.patrol!.name} will catch you here.`
+    if (denied) button.title = denied
     if (blocked) button.title = blocked.message
     if (button.title) button.setAttribute('aria-description', button.title)
     const key = document.createElement('kbd')
@@ -230,7 +243,8 @@ function begin(next: Adventure, initial = start(next)) {
   get('intro').textContent = game.intro
   document.querySelector<HTMLElement>('.stats')!.hidden = !hasCombat(game)
   log.replaceChildren()
-  // The banner and location bar already show the introduction and place.
+  // Keep the objective in the transcript on short screens that hide the intro.
+  if (!get('intro').checkVisibility()) paragraph(log, game.intro, 'hint')
   append(result.lines.slice(2))
   status()
 }
@@ -271,6 +285,7 @@ get('help').onclick = () => showDialog('How to play', library.hidden
   ? [...help(game), 'Use ↑ and ↓ for command history. Clicking an exit or command plays it immediately.']
   : ['Choose an adventure or use Load game to open a JSON file from your device.',
      'Type a command like “look around” or tap a suggested action. Moving, looking and listening each take a turn. Help and inventory are free.',
+     'In adventures with quests, type “quests” to review your progress without spending a turn.',
      'Games brings you back here. Choose Resume to return to your current turn. Reloading the page clears your progress.'])
 get('restart').onclick = () => {
   if (!result.session.turn || result.quit || result.session.outcome !== 'playing') begin(game)

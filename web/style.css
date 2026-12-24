@@ -62,7 +62,7 @@ nav button { padding: 9px 0 }
 #choose { outline: none }
 #choose svg:not([hidden]) { max-width: 430px }
 #library > p { color: #b6c8d3; margin: 22px 0 32px; font-size: 15px }
-#cards { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: clamp(12px, 1.45vw, 18px) }
+#cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(174px, 1fr)); gap: clamp(12px, 1.45vw, 18px) }
 #cards button {
   flex-direction: column; align-items: stretch; gap: 0; text-align: left;
   background: var(--panel); border: 1px solid #344b5c; border-radius: 7px; overflow: hidden;
@@ -70,9 +70,13 @@ nav button { padding: 9px 0 }
 }
 #cards button:hover, #cards button:focus-visible { border-color: var(--amber); background: #132431 }
 #cards canvas { width: 100%; aspect-ratio: 1.55; object-fit: cover; object-position: 83%; border-bottom: 1px solid #344b5c }
-#cards strong { margin: 25px 6.5% 16px; color: #fff3d7 }
+#cards strong {
+  margin: 25px 6.5% 16px; color: #fff3d7;
+  font: 1000 clamp(17px, 1.75vw, 20px)/1.05 Impact, "Arial Black", sans-serif;
+  text-transform: uppercase; text-wrap: balance; text-shadow: 0 3px #285063;
+}
 #cards strong svg:not([hidden]) {
-  height: clamp(17px, 2vw, 23px); width: auto; stroke: none; fill: currentColor;
+  height: 1em; width: auto; max-width: 100%; stroke: none; fill: currentColor;
   filter: drop-shadow(0 3px #285063);
 }
 #cards span { margin: 0 6.5% 22px }
@@ -111,6 +115,7 @@ canvas { image-rendering: pixelated }
 .title { position: relative; padding: 24px 0 24px 3.3%; width: 47%; overflow-wrap: anywhere }
 h1 {
   color: #fff3d7;
+  text-wrap: balance;
   font: 1000 clamp(28px, 5vw, 60px)/1.1 Impact, "Arial Black", sans-serif;
   letter-spacing: .01em;
   text-transform: uppercase;
@@ -249,7 +254,8 @@ dialog p { margin: 14px 0; font-size: 15px; overflow-wrap: anywhere }
 #gallery .actions { margin-top: 12px }
 #download { padding: 8px 12px }
 @media (min-width: 721px) and (max-width: 1000px) {
-  #cards { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  #cards { display: flex; flex-wrap: wrap }
+  #cards button { flex: 1 1 30%; min-width: 0 }
   #cards canvas { aspect-ratio: 2.5 }
   #cards strong { margin: 18px 6.5% 12px }
 }
@@ -308,7 +314,7 @@ dialog p { margin: 14px 0; font-size: 15px; overflow-wrap: anywhere }
   #suggestions { margin-top: 10px }
   #suggestions button { flex: 1 0 auto; min-height: 34px; max-width: 100% }
   aside { order: -1; padding: 0 16px; border: 0; border-bottom: 1px solid var(--rule); overflow: visible }
-  aside:has(.stats[hidden]) { display: none }
+  #adventure:not(.patrolled) aside:has(.stats[hidden]) { display: none }
   .stats { display: flex; align-items: center; height: 46px; gap: 12px }
   .stat { font-size: 13px; gap: 7px }
   .stat strong { font-size: 14px }
@@ -319,6 +325,7 @@ dialog p { margin: 14px 0; font-size: 15px; overflow-wrap: anywhere }
   .patrolled .exits h3 { display: none }
   .patrolled #paths { grid-template-columns: repeat(auto-fit, minmax(125px,1fr)) }
   .patrolled #paths button { font-size: 12px; gap: 6px; margin: 0; padding: 3px 6px; background: var(--ink) }
+  .patrolled #paths button:disabled { color: var(--dim) }
   .patrolled kbd { font-size: 11px; line-height: 21px; min-width: 23px }
   #patrol { font-size: 12px; padding: 5px 0 }
 }

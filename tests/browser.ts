@@ -2,9 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
 import { readFileSync } from 'node:fs'
-import { chromium } from 'playwright'
+import { chromium, type Page } from 'playwright'
 import { load, start, step } from '../src/engine/game.ts'
 import { banners } from '../src/engine/world.ts'
+import { delivery } from './quest.ts'
 
 test('the offline picker opens all games and preserves an active run until a switch is confirmed', async t => {
   const browser = await chromium.launch()
@@ -24,7 +25,7 @@ test('the offline picker opens all games and preserves an active run until a swi
   assert.match(icon ?? '', /^data:image\/svg\+xml;base64,/)
   assert.equal(await page.locator('#brand img').getAttribute('src'), icon)
   assert.ok(await page.locator('#brand img').evaluate((img: HTMLImageElement) => img.naturalWidth > 0 && img.naturalWidth === img.naturalHeight))
-  assert.equal(await page.locator('#cards button').count(), 4)
+  assert.equal(await page.locator('#cards button').count(), 5)
   const guide = page.getByRole('link', { name: 'Make your own game on GitHub' })
   assert.ok(await guide.isVisible())
   assert.equal(await guide.getAttribute('href'), 'https://github.com/davesag/tick-tick#write-an-adventure')
@@ -37,6 +38,12 @@ test('the offline picker opens all games and preserves an active run until a swi
     assert.equal(await link.locator('svg use').getAttribute('href'), '#external')
   }
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await tap('Play Island of Lost Soles')
+  assert.equal(await page.title(), 'Island of Lost Soles · Tick Tick')
+  assert.equal(await text('location'), 'Beach')
+  assert.equal(await text('remaining'), '48 turns left')
+  assert.equal(await page.locator('.banner canvas').getAttribute('data-banner'), 'tropical-island')
+  await tap('Games')
   await tap('Play Last Light')
   assert.ok(await guide.isHidden())
   assert.equal(await page.title(), 'Last Light · Tick Tick')
@@ -81,6 +88,17 @@ test('the offline picker opens all games and preserves an active run until a swi
   assert.deepEqual(errors, [])
 })
 
+function touchControls(page: Page) {
+  const exit = (dir: string) => page.locator(`#paths button[aria-label^="Go ${dir},"]`)
+  const play = async (...commands: string[]) => {
+    for (const command of commands) {
+      if (/^(north|south|east|west|up|down)$/.test(command)) await exit(command).tap()
+      else await page.getByRole('button', { name: command, exact: true }).tap()
+    }
+  }
+  return { exit, play }
+}
+
 test('Cold Orbit can be escaped with touch controls alone on a small phone', async t => {
   const browser = await chromium.launch()
   t.after(() => browser.close())
@@ -89,13 +107,7 @@ test('Cold Orbit can be escaped with touch controls alone on a small phone', asy
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   const art = () => page.locator('.banner canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
-  const exit = (dir: string) => page.locator(`#paths button[aria-label^="Go ${dir},"]`)
-  const play = async (...commands: string[]) => {
-    for (const command of commands) {
-      if (/^(north|south|east|west|up|down)$/.test(command)) await exit(command).tap()
-      else await page.getByRole('button', { name: command, exact: true }).tap()
-    }
-  }
+  const { exit, play } = touchControls(page)
   await page.goto(pathToFileURL('dist/index.html').href)
   await play('Play Cold Orbit')
   assert.equal(await page.title(), 'Cold Orbit · Tick Tick')
@@ -123,6 +135,60 @@ test('Cold Orbit can be escaped with touch controls alone on a small phone', asy
   assert.equal(await page.locator('#warning').innerText(), 'Escaped')
   assert.equal(await page.locator('#location').innerText(), 'Asteroid surface')
   assert.deepEqual(errors, [])
+})
+
+test('Island of Lost Soles can be completed from its direct page on a small phone', async t => {
+  const browser = await chromium.launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage({ offline: true, hasTouch: true, isMobile: true, viewport: { width: 320, height: 568 } })
+  page.setDefaultTimeout(4000)
+  const { exit, play } = touchControls(page)
+  await page.goto(pathToFileURL('dist/lost-soles.html').href)
+  assert.equal(await page.title(), 'Island of Lost Soles · Tick Tick')
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  assert.ok(await page.locator('form').evaluate(e => e.getBoundingClientRect().bottom <= innerHeight))
+  await play('south', 'Search', 'Take rescue whistle', 'north', 'west', 'Take wedding dress', 'Wear wedding dress')
+  await play('Search', 'east', 'east', 'Listen', 'west', 'north', 'up')
+  assert.ok(await exit('east').isDisabled())
+  await play('up', 'Look through telescope', 'Read notice', 'up', 'Listen', 'west')
+  assert.ok(await exit('west').isDisabled())
+  await play('Follow soles', 'west', 'south', 'Listen', 'Blow whistle', 'Search boot', 'Unlock cage', 'Open cage')
+  assert.ok(await page.locator('#deadline').isHidden())
+  await play('north', 'east', 'east', 'down', 'down', 'Give cub to tiger')
+  assert.ok(await page.locator('#patrol').isHidden())
+  await play('east', 'Search', 'Take boat key', 'west', 'up', 'up', 'west', 'west', 'west', 'Start engine')
+  assert.equal(await page.locator('#turn').innerText(), 'TURN 44')
+  assert.equal(await page.locator('#warning').innerText(), 'Clear of the reef')
+})
+
+test('a local quest file offers playable actions and safe exits on a phone', async t => {
+  const browser = await chromium.launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage({ offline: true, hasTouch: true, isMobile: true, viewport: { width: 320, height: 568 } })
+  page.setDefaultTimeout(3000)
+  await page.goto(pathToFileURL('dist/index.html').href)
+  await page.locator('#file').setInputFiles({
+    name: 'delivery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(delivery))
+  })
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const play = async (...names: string[]) => {
+    for (const name of names) await button(name).tap()
+  }
+  await page.locator('#log').getByText(delivery.intro, { exact: true }).waitFor()
+  assert.ok(await button('Wrap parcel').isHidden())
+  assert.ok(await button('Activate van').isHidden())
+  await play('Use phone', 'Print label', 'Wrap parcel')
+  assert.ok(await page.locator('#deadline').isHidden())
+  assert.ok(await button('Go north, Yard').evaluate(e => !e.classList.contains('unsafe')))
+  await play('Go north, Yard')
+  assert.ok(await button('Go north, Store').isDisabled())
+  await play('Give parcel')
+  assert.ok(await page.locator('#patrol').isHidden())
+  await play('Go north, Store', 'Take keys', 'Go south, Yard', 'Go south, Office', 'Activate van')
+  assert.equal(await page.locator('#warning').innerText(), 'Away')
+  await page.locator('#restart').tap()
+  assert.ok(await page.locator('#deadline').isVisible())
+  assert.ok(await button('Print label').isVisible())
 })
 
 test('per-game artwork, live gallery and JSON download work offline without taking a turn', async t => {

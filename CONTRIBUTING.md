@@ -22,7 +22,9 @@ npm ci
 
 You can write a game yourself or use an AI assistant. The [authoring guide](AGENTS.md) includes a playable example, and the [README](README.md#write-an-adventure) explains the game format. Here’s a prompt you can adapt.
 
-> Read AGENTS.md and CONTRIBUTING.md. Create a ten-turn adventure about catching the last cable car off a mountain. Use only existing mechanics. Change only games/last-car.json. Play through a win and a loss, then tell me how many turns the solution took.
+> Read AGENTS.md and CONTRIBUTING.md. Create an adventure about catching the last cable car off a mountain. Give the player ten turns to return a lost radio to the operator. Completing that quest stops the countdown and lets the player board. Use only existing mechanics. Change only games/last-car.json. Play through a win and a loss, then tell me how many turns the handoff and the full solution took.
+
+You can build [quests](AGENTS.md#add-quests) entirely in JSON. Try the [Dispatch walkthrough](README.md#quests-and-fixed-objects) for a small example or see [Island of Lost Soles](games/lost-soles.json) for a longer adventure.
 
 Play the game yourself, too. In the terminal, substitute your own filename in this command.
 
@@ -31,6 +33,8 @@ npm run play -- games/last-car.json
 ```
 
 For the browser, run `npm run build`, open `dist/index.html` and choose **Load game** to open your JSON file. A new game won’t appear in the picker automatically.
+
+For a quest, try skipping a step, repeating it and checking `quests` between actions. Check that rewards arrive once and that `restart` clears the journal. If a quest stops the countdown, test success on the last turn and failure if you wait instead.
 
 Include **only the game’s JSON file** in your pull request. Leave the picker, tests, documentation, artwork and generated pages out of it. In the description, tell me what the player is trying to do and how you tested it. You can put a winning sequence inside a collapsible spoiler.
 

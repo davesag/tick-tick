@@ -16,6 +16,7 @@ Use **Games** to return to the picker and **Resume** to go back to your current 
 - [Last Light](https://tick-tick.com/last-light.html) gives you 12 turns to save a freighter closing on the reef at 50 metres a turn. Find the key, climb the stairs, unlock the lamp room and light the lamp. There’s no combat.
 - [Pier Nine](https://tick-tick.com/pier-nine.html) puts you in the boot of a moving car. You’re a private eye with 14 turns to find a way out and two red lights to make your escape.
 - [Cold Orbit](https://tick-tick.com/cold-orbit.html) gives you 52 turns to escape an asteroid prison. The warden framed you for sabotaging the mine. Evade a patrol, get past a robot sentry and reach the surface during one of your friends’ two rescue passes.
+- [Island of Lost Soles](https://tick-tick.com/lost-soles.html) washes you ashore on a beach littered with odd shoes. You have 48 turns to rescue a tiger cub before the poachers sail. Once the cub is safe, take your time finding a way home.
 
 ## Play locally
 
@@ -32,6 +33,7 @@ To choose another game in the terminal or rebuild the web pages, use the corresp
 npm run play -- games/last-light.json
 npm run play -- games/pier-nine.json
 npm run play -- games/cold-orbit.json
+npm run play -- games/lost-soles.json
 npm run build
 ```
 
@@ -39,9 +41,9 @@ For offline play, open `dist/index.html` after building or share that file with 
 
 ## Your first turn
 
-In Low Water, try `take gun` to arm yourself or `listen` to learn more about the noise. Every successful action, **including looking, listening and examining**, advances the deadline by one turn and gives a living enemy a chance to respond. Reading, checking inventory, asking for help, and clarifying or correcting a command cost nothing. The action you choose after a clarification still takes its usual turn.
+In Low Water, try `take gun` to arm yourself or `listen` to learn more about the noise. Every successful action, **including looking, listening and examining**, spends a turn and gives a living enemy a chance to respond. Take as long as you like to read the transcript. Checking inventory or your quest journal, asking for help and clarifying a command are free. The action you choose after a clarification still takes its usual turn.
 
-All games show the remaining turns. Take as long as you like to think. You can still win on the final turn.
+While a deadline is active, the game shows how many turns remain. You can still win or complete the timed quest on the final turn. If a quest stops the countdown, keep playing to reach the goal.
 
 | Try | What happens |
 | --- | --- |
@@ -51,6 +53,7 @@ All games show the remaining turns. Take as long as you like to think. You can s
 | `activate lamp`, `light the beacon`, `turn on the lamp` | Switch on the lighthouse lamp once you’re in the lamp room. |
 | `search boot`, `listen`, `wait`, `climb out` | Investigate the car, follow the traffic sounds and time your escape in Pier Nine. |
 | `watch guard`, `steal key`, `wear suit`, `climb ladder` | Track the patrol, pick the guard’s pocket and prepare to go outside in Cold Orbit. |
+| `quests`, `quest`, `journal` | In games with quests, review the objective, completed actions and the latest success message. |
 | `look left`, `look around` | Check a direction or the whole scene while standing still. |
 | `examine`, `inspect the pistol` | Inspect nearby objects or a particular target. |
 | `take box` | If there's more than one match, answer with a name, number or `cancel`. |
@@ -73,7 +76,7 @@ In Cold Orbit, the guard display shows **current room → next room**. Keep out 
 
 See [AGENTS.md](AGENTS.md) for a step-by-step guide to designing a puzzle and testing its solution. You can write it yourself or use an AI assistant.
 
-Copy [games/last-light.json](games/last-light.json) for a simple starting point or [games/low-water.json](games/low-water.json) for combat and hidden passages. Edit the copy and load it in the browser, or run `npm run play -- games/my-game.json`. You can also save this complete two-place game as a new JSON file.
+Copy [Last Light](games/last-light.json) for a simple starting point, [Low Water](games/low-water.json) for combat and hidden passages or [Island of Lost Soles](games/lost-soles.json) for [quests](#quests-and-fixed-objects). Edit the copy and load it in the browser, or run `npm run play -- games/my-game.json`. You can also save this complete two-place game as a new JSON file.
 
 ```json
 {
@@ -109,7 +112,7 @@ Play it with `take pass`, `unlock gate`, `open it` and `east`.
 
 ### Passing items
 
-Any item can appear in the player’s current room by setting `at` to an object with `turn`, `duration`, `arrival` and `departure`. For example, the oil tin in [Low Water](games/low-water.json) appears after turn 5. You have three actions to take it, including the action that ends turn 8. It stays in that room until the current takes it away. Once collected, it stays in your inventory.
+Any portable item can appear in the player’s current room by setting `at` to an object with `turn`, `duration`, `arrival` and `departure`. For example, the oil tin in [Low Water](games/low-water.json) appears after turn 5. You have three actions to take it, including the action that ends turn 8. It stays in that room until the current takes it away. Once collected, it stays in your inventory until used or handed over.
 
 Use `"kind": "prop"` and a descriptive `text` for an object players can inspect and carry without giving it another function.
 
@@ -126,11 +129,90 @@ Use `"kind": "prop"` and a descriptive `text` for an object players can inspect 
 
 [Cold Orbit](games/cold-orbit.json) shows how to combine a patrol, a combat encounter and a timed rescue in one game file.
 
-- A `patrol` walks a loop of place IDs in `route`, starting at the first entry. Every step, including the last back to the first, needs a direct path without a door. Each action that costs a turn advances the patrol once. Finishing an action in either the guard’s old or new room triggers the `caught` ending.
-- Set `carries` to the ID of a fixed item. The player can take it from the item’s `at` room only while the guard is in the adjacent room named by `passes`. Use `passing` to announce the opportunity and `stolen` for a successful theft. The guard keeps walking after the theft.
+- A `patrol` walks a loop of place IDs in `route`, starting at the first entry. Repeat a place to pause there. Each move to a different place, including the return to the start, needs a direct path without a door. Each paid turn advances the patrol once. While it’s on patrol, ending a turn in the guard’s old or new room triggers the `caught` ending.
+- For a theft, set `carries` to the ID of a visible portable item with a fixed location. The player can take it from the item’s `at` room only while the guard is in the adjacent room named by `passes`. Use `passing` to announce the opportunity and `stolen` for a successful theft. The guard keeps walking after the theft.
+- For a handoff, use `until` and `waiting` instead of `carries`, `passes`, `passing` and `stolen`. Set `until` to a [quest](#quests-and-fixed-objects) that requires an item and takes place on the route. Once the player meets its requirements, the patrol waits safely at that place and displays `waiting` nearby. Completing the quest ends the patrol. An optional `resting` message appears while the patrol stays at its first stop.
 - The combat enemy acts independently of the patrol. Give it `"stationary": true` to hold its position, block entry and attack only from one step away.
 - An item with `"kind": "wearable"` needs a description in `text` and a message in `worn`. Put its ID in a door’s `wear` field to require the player to put it on before crossing.
 - A timed door normally blocks an attempt to cross at the wrong time. To make that decision end the adventure, give `during.risk` a `title` and `text`. Use the door’s `opened` and `during.blocked` messages to warn the player before they commit.
+
+### Quests and fixed objects
+
+Use a quest for an action that changes the world once per run. The player can complete several quests on the way to the final `goal`. Save this example as `games/dispatch.json`. The player has four turns to wrap a parcel before the packing machine loses power. After that, they can take their time delivering it and finding the van keys.
+
+```json
+{
+  "version": 1, "title": "Dispatch", "hp": 1, "start": "bay",
+  "intro": "Wrap the parcel before the battery dies, deliver it and start the van.",
+  "goal": {
+    "at": "bay", "name": "van", "key": "keys", "locked": "The keys are in the store.",
+    "success": { "title": "Away", "text": "You drive home." }
+  },
+  "places": {
+    "bay": {
+      "name": "Loading bay", "north": "yard",
+      "text": "A phone hangs beside the packing machine. A sign warns you to stay out of the yard without a parcel.",
+      "commands": { "print label": ["run printer"] }
+    },
+    "yard": {
+      "name": "Yard", "north": "store", "text": "The porter holds out a hand for the parcel.",
+      "commands": { "give parcel": ["hand parcel to porter"] }
+    },
+    "store": { "name": "Store", "requires": { "quest": "deliver", "blocked": "Deliver the parcel first." } }
+  },
+  "items": {
+    "phone": { "at": "bay", "kind": "fixture", "name": "phone", "text": "A recorded voice says “Print a label, then wrap the parcel.”" },
+    "box": { "at": { "quest": "wrap" }, "kind": "prop", "name": "parcel", "text": "Addressed to the porter." },
+    "keys": { "at": "store", "kind": "key", "name": "set of van keys", "aliases": ["keys"] }
+  },
+  "quests": {
+    "print": { "at": "bay", "command": "print label", "text": "Label ready. Wrap the parcel now." },
+    "wrap": {
+      "at": "bay", "command": "wrap parcel", "after": "print", "blocked": "Print a label first.",
+      "text": "The machine seals the parcel. Give it to the porter in the yard.",
+      "roomText": "The machine is idle. The van stands under the awning."
+    },
+    "deliver": {
+      "at": "yard", "command": "give parcel", "item": "box", "consume": true,
+      "text": "The porter signs for the parcel and points you towards the van keys in the store.",
+      "roomText": "The porter has gone inside."
+    }
+  },
+  "patrol": {
+    "name": "porter", "route": ["store", "store", "yard"], "until": "deliver",
+    "resting": "Porter on break in the store.", "waiting": "Porter waiting in the yard. Safe to approach.",
+    "caught": { "title": "Turned away", "text": "The porter sends you home empty-handed." }
+  },
+  "deadline": {
+    "name": "Battery", "turns": 4, "step": -1, "unit": "min", "until": "wrap",
+    "failure": { "title": "Flat battery", "text": "The packing machine shuts down." }
+  }
+}
+```
+
+From the project root, try this ten-turn solution.
+
+```sh
+printf '%s\n' 'use phone' 'run printer' 'wrap parcel' quests north 'hand parcel to porter' north 'take keys' south south 'start van' | npm run play -- games/dispatch.json
+```
+
+Wrapping the parcel on turn three stops the countdown and makes the porter safe to approach. The free `quests` command shows the two completed actions. Handing over the parcel on turn five ends the patrol and lets you enter the store.
+
+| Field | How to use it |
+| --- | --- |
+| `quests.<id>.at`, `command`, `text` | Supply the place ID, the whole command and the message shown on success. The first success takes one turn. Blocked attempts and repeats are free. |
+| `after`, `item`, `blocked` | Set `after` to a quest ID and `item` to a portable item ID. Both are optional. The player must finish any named quest and carry or wear any named item. Use `blocked` to hint at what’s missing. |
+| `consume` | Set to `true` to remove the required item on success. Otherwise the player keeps it. |
+| `roomText` | Replace the room description on `look` and later visits. The most recent completed quest in that room with `roomText` takes precedence. |
+| `items.<id>.at` | Use `{ "quest": "wrap" }` to award a portable item immediately on completion. The usual pickup rules apply. A reward can’t also have `hidden`. |
+| `places.<id>.requires` | Set `quest` and `blocked` to restrict entry from every direction until the quest succeeds. |
+| `goal.key`, `goal.locked` | Require a carried item of kind `key` for a final action and optionally give a hint when it’s missing. |
+
+**Choose distinct commands.** The parser expands a room or game alias once, then checks quests in the current room before ordinary actions. Use `commands` for whole phrases such as `hand parcel to porter`. Item aliases alone won’t change a quest phrase. Case, punctuation and articles don’t distinguish `Give the parcel!` from `give parcel`. The loader reserves `quest`, `quests`, `journal`, `help`, `restart`, `quit`, `inventory` and `cancel`.
+
+**Check the route.** The loader rejects circular dependencies through `after` and quest rewards. Play through the map too. For example, putting the parcel behind the door it opens would leave the player stuck.
+
+**Use a fixture for a repeatable interaction.** Give a fixed object or character `kind: "fixture"`, a place ID in `at` and a response in `text`. Mention it in the room description. Players can examine or use it there, but can’t take it. The phone in Dispatch and the telescope in [Island of Lost Soles](games/lost-soles.json) work this way.
 
 ### Set a deadline
 
@@ -150,6 +232,7 @@ Add an optional `deadline` to the top level of a game. This example gives the pl
 ```
 
 - A positive `step` increases the reading from zero. A negative one counts down to zero. The number of available turns comes from `turns`. Without a deadline, play can continue indefinitely.
+- Set `deadline.until` to a quest ID to stop the clock when the player completes that quest, even on the final turn. Other actions and hazards continue. Once the clock stops there’s no active stage, so make sure the remaining route doesn’t depend on a door’s `during.state`.
 - Optional `stages` give a message on the specified turn. Start at zero for an opening message. Use increasing turn numbers below the limit. The current stage supplies the description for `examine` and its optional `sound` for `listen` when no enemy can be heard. Add `aliases` alongside `name` for more ways to refer to the danger.
 - Finishing the objective wins before the deadline or an incoming strike. Otherwise expiry ends the game with the `failure` message. Add `"fatal": true` to set health to zero on expiry. Play through the route to check that the deadline allows enough time.
 - The harbour banner shows rising water with a positive step. With a negative step, the lighthouse banner shows an approaching ship and lights up on success. The artwork advances only on game turns.

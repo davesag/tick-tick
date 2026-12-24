@@ -4,7 +4,7 @@ import { load } from '../src/engine/game.ts'
 
 // Keep the public selection explicit. Other local files can still be played via Load game.
 const games: Record<string, string> = {}
-for (const game of ['low-water', 'last-light', 'pier-nine', 'cold-orbit']) {
+for (const game of ['low-water', 'last-light', 'pier-nine', 'cold-orbit', 'lost-soles']) {
   const json = await readFile(`games/${game}.json`, 'utf8')
   load(json)
   games[game] = json

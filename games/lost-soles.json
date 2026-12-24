@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "title": "Island of Lost Soles",
+  "banner": "tropical-island",
+  "intro": "Free a stolen tiger cub before the poachers sail, then get off the island.",
+  "hp": 1,
+  "start": "beach",
+  "goal": {
+    "at": "boat", "name": "engine", "aliases": ["motor", "outboard", "ignition", "boat", "motorboat"],
+    "key": "boatkey",
+    "locked": "The ignition is empty. The skipper, Len, went up the mountain with the boat key.",
+    "success": {
+      "title": "Clear of the reef",
+      "text": "The outboard coughs twice and catches. High on the ridge, a little striped head peeps over a big one. You steer for open water. Halfway through the channel you fish your own left sandal out of the sea."
+    }
+  },
+  "patrol": {
+    "name": "tiger",
+    "route": ["cave", "cave", "cave", "cave", "cave", "cave", "mouth", "path", "path", "mouth"],
+    "resting": "Tiger · Asleep in the cave",
+    "until": "reunion",
+    "waiting": "Tiger · Waiting at the cave mouth",
+    "caught": {
+      "title": "One more pair",
+      "text": "The tiger catches your scent before you can turn back. By sundown the only trace of you is a right sandal on the path."
+    }
+  },
+  "places": {
+    "beach": {
+      "name": "Beach",
+      "text": "Your ship has sunk. A plane’s tail sticks out of the cliffs. Among the odd shoes, a plank bears a warning. “Man-eater on the mountain. Keep clear of both stops on his patrol.”",
+      "commands": {
+        "north": ["climb mountain", "go up mountain", "up", "u", "go up", "climb", "take mountain path"],
+        "west": ["wade", "swim", "go to sea", "enter sea"],
+        "east": ["enter jungle", "follow jungle path"],
+        "south": ["go to cliffs", "explore cliffs"]
+      },
+      "west": "sea", "east": "jungle", "south": "cliffs", "north": "path"
+    },
+    "sea": {
+      "name": "Shallow sea",
+      "text": "A thread of white silk disappears into a crack in the coral. Something glints there with every swell.",
+      "commands": {
+        "search": ["search dress", "search it", "search wedding dress", "search hem", "check hem", "feel hem", "unpick hem", "lift veil", "search lace", "search shallows", "search coral", "search sea", "search water"],
+        "east": ["go ashore", "swim back", "go to beach"]
+      }
+    },
+    "jungle": {
+      "name": "Jungle path",
+      "text": "A rare blue mynah perches on an aeroplane wing. It has one foot in a doll’s shoe and a remarkably good imitation of a man clearing his throat.",
+      "commands": {
+        "use aeroplane wing": ["examine wing", "look at wing"],
+        "use blue mynah": ["listen to bird", "listen", "talk", "talk to bird", "talk to mynah", "listen to mynah", "speak to bird", "ask bird", "listen to parrot"],
+        "west": ["back to beach", "go to beach"]
+      }
+    },
+    "cliffs": {
+      "name": "Cliff face",
+      "text": "The sea gnaws at an overhang of black rock. A wrecked aeroplane hangs by its tail. Something rattles in the yellow life vest on the pilot’s seat.",
+      "commands": {
+        "use aeroplane wreck": ["examine wreck", "look at wreckage"],
+        "search": ["search plane", "search aeroplane", "search airplane", "search wreck", "search wreckage", "search cockpit", "search seat", "search vest", "search yellow vest", "search life vest", "check pockets", "search pockets", "search pocket", "take vest", "search it", "search pilot’s seat", "search yellow life vest", "search life jacket", "check vest", "check life vest", "look in vest", "look in life vest", "search for whistle", "find whistle"],
+        "north": ["return to beach", "go to beach"]
+      }
+    },
+    "path": {
+      "name": "Mountain path",
+      "text": "A steep track climbs between enormous paw prints. A boot heel bristles with tooth marks. The beach is a safe retreat.",
+      "commands": {
+        "up": ["north", "n", "go north", "climb mountain", "go to cave", "climb path", "go to cave mouth"],
+        "south": ["down", "d", "retreat", "go to beach", "go down mountain"]
+      },
+      "up": "mouth"
+    },
+    "mouth": {
+      "name": "Cave mouth",
+      "text": "A narrow ledge skirts the den. Two sets of paw prints go in. Only the big ones come out.",
+      "commands": {
+        "up": ["north", "n", "go north", "go to hut", "enter hut", "climb mountain", "climb past cave"],
+        "down": ["south", "s", "go south", "go down mountain", "go to path"],
+        "east": ["enter cave", "go into cave", "go to cave", "enter den", "go inside", "in"],
+        "give cub to tiger": ["return cub", "return tiger cub", "give cub", "give tiger cub", "give tiger cub to tiger", "give cub to father", "give cub to its father", "give cub back", "give cub back to tiger", "give tiger cub back to tiger", "give tiger cub to father", "give tiger his cub", "give tiger cub back", "return cub to tiger", "return cub to father", "return cub to its father", "return tiger cub to tiger", "reunite tigers", "hand over cub", "release cub", "put cub down", "give it to tiger", "use cub on tiger", "use cub"]
+      },
+      "east": "cave", "up": "hut"
+    },
+    "cave": {
+      "name": "Tiger cave",
+      "requires": { "quest": "reunion", "blocked": "The tiger will only let you into his cave if you give him his cub here." },
+      "text": "Father and cub curl up together. The tiger made a meal of the poacher who cut the cub’s tether. On the corpse, a pocket bulges beneath a name tag. LEN.",
+      "commands": {
+        "search": ["search corpse", "search dead poacher", "search poacher’s corpse", "search uniform", "search the corpse of the poacher", "search body", "search poacher", "search dead man", "search remains", "search len", "search pocket", "search pockets", "search his pockets", "check pocket", "check pockets", "search cave", "search for key", "look in pocket", "examine corpse", "loot corpse", "frisk len"],
+        "west": ["leave cave", "exit cave", "out", "go outside"]
+      }
+    },
+    "hut": {
+      "name": "Mountain hut",
+      "text": "A telescope is bolted to a tripod at the window. A “Lost Tiger Cub” notice is pinned to the wall. The tiger never comes this high.",
+      "commands": {
+        "use telescope": ["look through telescope", "look in telescope", "look through scope", "use spyglass", "look west through telescope", "locate dock", "look through it"],
+        "use notice": ["read notice", "read sign", "read poster", "read lost tiger cub notice", "read lost cub notice", "read note", "read it"],
+        "up": ["north", "n", "go north", "climb mountain", "go to summit", "climb to top"],
+        "down": ["south", "s", "go south", "go down mountain", "go to cave", "go to cave mouth"]
+      },
+      "up": "summit"
+    },
+    "summit": {
+      "name": "Mountain top",
+      "text": "A holy man in a pilot’s cap sits by a little grave marked MOSS. He pats the stone beside him. “Sit a minute. I’ll tell you about those shoes.”",
+      "commands": {
+        "use holy man": ["listen to holy man", "listen", "listen to man", "listen to him", "listen to monk", "talk", "talk to man", "talk to holy man", "speak to holy man", "talk to monk", "ask about tiger", "hear story", "sit", "sit down"],
+        "west": ["descend west", "go down west side", "take western path", "enter jungle", "go to dock"],
+        "down": ["south", "s", "go south", "go to hut", "go down mountain"]
+      },
+      "west": "trail"
+    },
+    "trail": {
+      "name": "Western jungle path",
+      "text": "Green snakes bask on the flat stones. Old rubber soles with fishbone treads are nailed to a line of roots above them.",
+      "commands": {
+        "look": ["look at snakes", "examine snakes", "examine roots", "examine soles"],
+        "follow soles": ["follow shoes", "follow prints", "follow footprints", "follow tread", "follow fishbones", "follow roots", "walk on roots", "step on soles", "step on roots", "follow trail of soles", "avoid snakes", "dodge snakes", "go around snakes", "climb roots", "use soles"],
+        "east": ["climb back", "up", "u", "go to summit"],
+        "west": ["down", "d", "go to dock", "descend"]
+      },
+      "west": "dock"
+    },
+    "dock": {
+      "name": "West dock",
+      "requires": { "quest": "crossing", "blocked": "Snakes bar the way to the dock. Which marks show where to step?" },
+      "text": "A blue motorboat knocks against the piles. Its key hook is empty. A logbook entry reads “Len took the key up to the tiger cave.”",
+      "commands": {
+        "west": ["board boat", "board motorboat", "get on boat", "get onto boat", "get in boat", "enter boat", "climb aboard", "get aboard", "board"],
+        "south": ["go to cove", "enter cove", "go to camp"],
+        "east": ["go to jungle", "go back up", "climb mountain", "up", "u"]
+      },
+      "south": "cove", "west": "boat"
+    },
+    "cove": {
+      "name": "Small cove",
+      "text": "Two poachers guard the caged cub. “Two blasts on the pilot’s whistle and we both run for the airstrip.” “Who’s going to blow it? It’s still in the wreck south of the beach!”",
+      "commands": {
+        "blow whistle": ["blow whistle twice", "blow pilot's whistle", "blow pilot's whistle twice", "blow rescue whistle", "blow rescue whistle twice", "blow it", "blow it twice", "two blasts", "blow twice", "use whistle", "use whistle twice", "use pilot's whistle", "use rescue whistle", "use rescue whistle twice", "sound whistle", "whistle", "whistle twice", "distract guards", "distract poachers", "distract poachers with whistle", "use whistle on poachers", "distract people", "distract men", "distract them", "scare poachers", "signal plane"],
+        "search boot": ["search", "search camp", "search cove", "search tent", "search for key", "find key", "search sole", "search shoe", "search boots", "check boot", "examine boot", "lift sole", "pry off sole", "look under sole", "look in boot", "search loose sole", "search sea boot", "take key", "take cage key"],
+        "unlock cage": ["unlock cage with key", "unlock cage with cage key", "unlock padlock", "unlock it", "use key", "use cage key", "use key on cage", "use cage key on cage", "use it on cage", "turn key"],
+        "open cage": ["open it", "open cage door", "release cub", "rescue cub", "rescue tiger cub", "free cub", "free tiger cub", "let cub out", "take cub", "take tiger cub", "get cub", "pick up cub", "lift cub", "save cub"],
+        "look": ["examine cage", "inspect cage", "examine poachers", "look at cage", "examine camp", "listen", "listen to poachers", "listen to guards", "eavesdrop", "eavesdrop on poachers"],
+        "north": ["return to dock", "go to dock", "leave cove"]
+      }
+    },
+    "boat": {
+      "name": "Motorboat",
+      "text": "The tank is full. Only a turn of the ignition stands between you and open water.",
+      "commands": {
+        "activate engine": ["start engine", "start engine with key", "start engine with boat key", "use boat key", "use key", "turn key", "turn ignition", "use key on engine", "use boat key on engine", "insert key", "sail away", "escape"],
+        "east": ["get off boat", "leave boat", "disembark", "go to dock"]
+      }
+    }
+  },
+  "quests": {
+    "crossing": {
+      "at": "trail", "command": "follow soles",
+      "text": "You follow the fishbone soles from root to root, looping a vine into a handrail. You can get to the dock and back safely now.",
+      "roomText": "Your vine marks a safe crossing above the snakes. The soles point west to the dock."
+    },
+    "diversion": {
+      "at": "cove", "command": "blow whistle", "item": "whistle",
+      "blocked": "You need the pilot’s whistle. Search the yellow life vest in the wreck at the cliffs south of the beach, then take the whistle.",
+      "text": "Two sharp blasts. Both poachers bolt into the jungle. They’ll be back for the raft at high tide. A sea boot falls over beside the cage. Its loose sole clinks.",
+      "roomText": "The poachers are away at the jungle strip. A sea boot with a loose sole lies beside the locked cage."
+    },
+    "stash": {
+      "at": "cove", "command": "search boot", "after": "diversion",
+      "blocked": "A poacher steps between you and the cage. Blow the pilot’s whistle twice to send them running for the airstrip.",
+      "text": "You peel the sole off the boot. A little brass key fits neatly into a hollow in the heel.",
+      "roomText": "The boot lies in two pieces. The cub nudges the padlock with her nose."
+    },
+    "lock": {
+      "at": "cove", "command": "unlock cage", "item": "cagekey", "consume": true,
+      "blocked": "The cage key is somewhere in camp. You’ll need the poachers out of the way to find it.",
+      "text": "The padlock drops into the sand with the key still in it. Open the cage.",
+      "roomText": "The cage is unlocked. The cub presses her cheek to the bars."
+    },
+    "rescue": {
+      "at": "cove", "command": "open cage", "after": "lock",
+      "blocked": "The cage is locked. Find the cage key and unlock it first.",
+      "text": "You swing the door open. The cub climbs into your arms and calls out. Her father answers from the cave mouth. The raft can leave without her! Take her back over the summit and give her to him.",
+      "roomText": "The cage stands empty, the padlock half buried in the sand."
+    },
+    "reunion": {
+      "at": "mouth", "command": "give cub to tiger", "item": "cub", "consume": true,
+      "blocked": "Bring the cub here from the poachers’ cove, south of the west dock.",
+      "text": "You set the cub down. Her father washes her from ears to tail with three enormous licks. He steps aside to let you into the cave. There’s a boot sticking out of the shadows.",
+      "roomText": "Two sets of fresh paw prints lead into the cave. The path is quiet."
+    }
+  },
+  "items": {
+    "sole": {
+      "at": "beach", "kind": "prop", "name": "rubber sole", "aliases": ["shoe", "shoes", "soles", "flip flop", "sandal"],
+      "text": "A fishbone pattern runs from heel to toe. Someone has scratched a message into the rubber. “Follow these where the snakes sleep.”"
+    },
+    "dress": {
+      "at": "sea", "kind": "wearable", "name": "wedding dress", "aliases": ["gown", "veil", "lace", "bridal gown", "wedding gown"],
+      "text": "Salt has frayed the silk, but every pearl button is still there. A little pocket in the hem has split open.",
+      "worn": "The dress fits perfectly. A hermit crab volunteers to carry the train. The torn pocket is just the size of a photograph."
+    },
+    "photo": {
+      "at": "sea", "kind": "prop", "name": "photo of a dog", "aliases": ["photograph", "picture", "moss", "dog photo"],
+      "hidden": "Caught on a thread of white silk in the coral is a waterproof photo of a dog wearing a bow tie.",
+      "text": "“Moss, our best man.” He’s licking wedding cake off a pilot’s boot. Behind him the groom wears a yellow vest with a whistle clipped to it."
+    },
+    "bird": {
+      "at": "jungle", "kind": "fixture", "name": "blue mynah", "aliases": ["bird", "talking bird", "myna", "parrot"],
+      "text": "“Two blasts! Run to the airstrip!” The mynah chuckles in a different voice. “Silly poachers. Pilot’s whistle’s still down at the cliffs. Check his vest!”"
+    },
+    "wing": {
+      "at": "jungle", "kind": "fixture", "name": "aeroplane wing", "aliases": ["wing", "plane", "airplane", "wreckage"],
+      "text": "MOSS AIR. A streak of yellow paint leads through the trees towards the cliffs south of the beach."
+    },
+    "plane": {
+      "at": "cliffs", "kind": "fixture", "name": "aeroplane wreck", "aliases": ["wreckage", "plane", "airplane", "tail", "cockpit", "life vest", "vest", "seat"],
+      "text": "The seat belt has trapped a pocket of the life vest. You could search it without climbing inside."
+    },
+    "whistle": {
+      "at": "cliffs", "kind": "prop", "name": "rescue whistle", "aliases": ["pilot’s whistle", "pilot whistle", "signal whistle"],
+      "hidden": "A rescue whistle slides out of the life vest. A label on the cord reads “Two blasts to summon ground crew.”",
+      "text": "Loud enough to carry through the jungle. Two blasts should bring anyone expecting a plane running."
+    },
+    "heel": {
+      "at": "path", "kind": "prop", "name": "chewed heel", "aliases": ["boot", "boot heel", "leather", "teeth marks"],
+      "text": "One set of teeth has barely dented the leather. The other went right through."
+    },
+    "scope": {
+      "at": "hut", "kind": "fixture", "name": "telescope", "aliases": ["tripod", "scope", "spyglass"],
+      "text": "You swing the fixed telescope west. Below the summit a jungle path winds down to a dock and a blue boat. Just south of the dock, a cage glints in a small cove."
+    },
+    "notice": {
+      "at": "hut", "kind": "fixture", "name": "notice", "aliases": ["sign", "poster", "note", "lost tiger cub notice", "wall"],
+      "text": "LOST TIGER CUB. Last seen with three poachers. If you find her, carry her to the cave mouth below this hut. Her father knows her call. Give her to him and he’ll let you pass."
+    },
+    "sage": {
+      "at": "summit", "kind": "fixture", "name": "holy man", "aliases": ["monk", "hermit", "pilot", "old man", "sage"],
+      "text": "“My wife and I flew here on our honeymoon. Bad landing. Years later a circus ship hit that reef. I watched a tiger swim ashore pushing a crate of shoes with his cub perched on top. He’s walked that path looking for her since the poachers came. I nailed the soles over the snakes so you could follow them down.”"
+    },
+    "cagekey": {
+      "at": { "quest": "stash" }, "kind": "key", "name": "cage key", "aliases": ["brass key", "small key"],
+      "text": "A little brass key for the padlock on the cage."
+    },
+    "cub": {
+      "at": { "quest": "rescue" }, "kind": "prop", "name": "tiger cub", "aliases": ["kitten", "baby", "little tiger"],
+      "text": "Her paws are far too big for her. Her father is waiting at the cave mouth, one step down from the hut."
+    },
+    "boatkey": {
+      "at": "cave", "kind": "key", "name": "boat key", "aliases": ["ignition key", "engine key", "motorboat key", "len’s key"],
+      "hidden": "You hold your nose and search the corpse. Ugh. Something in the pocket moves. A hermit crab backs out, dragging the boat key on a blue float.",
+      "text": "The tag reads “West dock, blue motorboat”. It smells terrible."
+    }
+  },
+  "commands": {
+    "listen": ["watch tiger", "track tiger", "listen for tiger", "examine tiger", "look at tiger"],
+    "wait": ["wait for tiger", "wait for tiger to pass", "hide", "stay still"]
+  },
+  "deadline": {
+    "name": "Raft", "aliases": ["tide", "launch", "time"], "turns": 48, "until": "rescue", "step": -1, "unit": "min",
+    "stages": [
+      { "turn": 0, "text": "A stolen cub cries out across the water. The poachers will take her away on a raft at high tide.", "sound": "A little yowl, then the knock of wood on wood." },
+      { "turn": 5, "text": "A hungry roar rolls down the mountain. The tiger is awake.", "sound": "Somewhere a cub answers." },
+      { "turn": 10, "text": "A voice carries up from the cove. “One more log and we can lash the deck down!”", "sound": "A mallet rings against a wooden peg." },
+      { "turn": 22, "text": "The tide covers the outer reef. A raft could clear it soon.", "sound": "Waves wash over the reef." },
+      { "turn": 36, "text": "The raft tugs at its mooring. Twelve minutes until high tide.", "sound": "Wet rope creaks against a post." },
+      { "turn": 45, "text": "Three minutes to get the cub out of the cage. The poachers are calling to each other.", "sound": "Hurried voices rise above the surf." },
+      { "turn": 47, "text": "The mooring rope pulls tight. Free the cub now!" }
+    ],
+    "failure": {
+      "title": "Too late",
+      "text": "At high tide the poachers push off with the cub still in her cage. A tiger calls from the mountain until the raft is a speck on the horizon."
+    }
+  }
+}

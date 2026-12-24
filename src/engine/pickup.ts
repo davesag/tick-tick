@@ -31,13 +31,13 @@ function readiness(name: string, count: number) {
     : `The ${name} is empty. Pick up ammunition to load it.`
 }
 
-export function pickUp(g: Adventure, s: Session, items: Ref[]) {
+export function pickUp(g: Adventure, s: Session, items: Pick<Ref, 'id' | 'name'>[]) {
   if (!items.length) return 'There’s nothing within reach to take.'
   const names = new Intl.ListFormat('en').format(items.map(r => `the ${r.name}`))
   const lines = [line(`You take ${names}.`)]
   for (const ref of items) {
     const item = g.items[ref.id]
-    if (g.patrol?.carries === ref.id) lines.push(line(g.patrol.stolen, 'success'))
+    if (g.patrol && 'carries' in g.patrol && g.patrol.carries === ref.id) lines.push(line(g.patrol.stolen, 'success'))
     s.items[ref.id] = '$held'
     if (item.kind === 'gun') s.ammo += item.rounds
     if (item.kind === 'saw') lines.push(line(`At close range, try “fight” or “start ${item.name}”.`))

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { inventory, load, start, step, type Adventure, type Result } from '../src/engine/game.ts'
 import { deadlineStatus, outcomeTitle, patrolStatus } from '../src/engine/scene.ts'
+import { delivery } from './quest.ts'
 
 const dockJSON = readFileSync('games/low-water.json', 'utf8')
 const dock = load(dockJSON)
@@ -13,6 +14,7 @@ const pierJSON = readFileSync('games/pier-nine.json', 'utf8')
 const pier = load(pierJSON)
 const orbitJSON = readFileSync('games/cold-orbit.json', 'utf8')
 const orbit = load(orbitJSON)
+const island = load(readFileSync('games/lost-soles.json', 'utf8'))
 const report = (r: Result) => r.lines.map(l => l.text).join('\n')
 function run(commands: string, g: Adventure = dock, initial = start(g)) {
   return commands.split('/').reduce((result, command) => step(g, result.session, command), initial)
@@ -691,6 +693,115 @@ test('the AGENTS.md walkthrough catches the tram in six turns or on the final tu
   assert.equal(run('wait/wait/wait/board tram', game, ready).session.outcome, 'escaped')
   const missed = run('wait/wait/wait/wait', game, ready)
   assert.equal(outcomeTitle(game, missed.session), 'Stranded')
+})
+
+const exploreIsland = 'w/take gown/put it on/search hem/take photo/e/s/search vest/take whistle/n'
+const toSnakes = exploreIsland + '/n/u/u/look through telescope/read notice/u/listen to holy man/w'
+const toCove = toSnakes + '/follow soles/w/s'
+const unlockCage = toCove + '/distract poachers/search boot/unlock cage'
+const leaveIsland = 'n/e/e/d/d/give cub to tiger/enter cave/search corpse/take it/leave cave/u/u/w/w/board boat/start engine'
+
+test('Island of Lost Soles keeps the cub, cave and engine behind their respective clues', () => {
+  const shore = run(exploreIsland, island)
+  assert.ok(inventory(island, shore.session).includes('wedding dress (worn)'))
+  assert.equal(run('take telescope', island, run('n/u/u', island)).advanced, false)
+  assert.equal(run(toSnakes + '/west', island).advanced, false)
+  assert.equal(run(toSnakes + '/avoid snakes/w/board boat/start engine', island).advanced, false)
+  const missing = run('n/u/u/u/w/avoid snakes/w/s/distract poachers', island)
+  assert.equal(missing.advanced, false)
+  assert.match(report(missing), /yellow life vest/)
+  const camp = run(toCove, island)
+  for (const command of ['take all', 'search camp', 'unlock cage', 'rescue cub']) {
+    assert.deepEqual(run(command, island, camp).session, camp.session)
+  }
+  assert.deepEqual(run('blow the pilot’s whistle twice', island, camp), run('distract poachers', island, camp))
+  const rescued = run(unlockCage + '/free tiger cub', island)
+  assert.equal(rescued.session.turn, 25)
+  assert.equal(deadlineStatus(island, rescued.session), undefined)
+  const mouth = run('n/e/e/d/d', island, rescued)
+  assert.equal(run('enter cave', island, mouth).advanced, false)
+  const cave = run('return cub to father/enter cave', island, mouth)
+  assert.equal(cave.session.at, 'cave')
+  assert.equal(cave.session.items.cub, '$spent')
+  assert.equal(run('take all', island, cave).advanced, false)
+  const won = run(leaveIsland, island, rescued)
+  assert.equal(won.session.outcome, 'won')
+  assert.equal(won.session.turn, 41)
+})
+
+test('the tiger patrol and raft can end a run, but the cub can be rescued on turn 48', () => {
+  const caught = run('wait/'.repeat(6) + 'n', island)
+  assert.equal(outcomeTitle(island, caught.session), 'One more pair')
+  const last = run(unlockCage + '/wait'.repeat(23), island)
+  assert.equal(deadlineStatus(island, last.session)?.remaining, 1)
+  const late = run('wait', island, last)
+  assert.equal(late.session.outcome, 'failed')
+  assert.match(report(late), /poachers push off/)
+  for (const loss of [caught, late]) assert.deepEqual(run('restart', island, loss).session, start(island).session)
+  const won = run('open cage/' + leaveIsland, island, last)
+  assert.equal(won.session.outcome, 'won')
+  assert.equal(won.session.turn, 64)
+})
+
+const dispatch = load(JSON.stringify(delivery))
+
+test('fixtures stay put, quest actions are local, ordered and award their items once', () => {
+  const first = start(dispatch)
+  assert.match(report(run('use phone', dispatch)), /Print a label/)
+  for (const cmd of ['take phone', 'take all', 'wrap parcel', 'take parcel', 'start van', 'use van', 'quests']) {
+    assert.deepEqual(run(cmd, dispatch).session, first.session, cmd)
+  }
+  const printed = run('run the printer', dispatch)
+  assert.deepEqual(printed, run('print label', dispatch))
+  assert.match(report(run('look', dispatch, printed)), /label sits/)
+  const ready = run('wrap the parcel', dispatch, printed)
+  assert.deepEqual(inventory(dispatch, ready.session), ['parcel'])
+  assert.match(report(run('look', dispatch, ready)), /tray is empty/)
+  assert.deepEqual(run('print label/wrap parcel/give parcel', dispatch, ready).session, ready.session)
+  const journal = run('quests', dispatch, ready)
+  assert.deepEqual(journal.session, ready.session)
+  assert.match(report(journal), /Print label.*Wrap parcel/s)
+  assert.doesNotMatch(report(journal), /Signed for/)
+})
+
+test('the last turn can cancel a deadline, allow a handoff and leave the goal to finish later', () => {
+  assert.equal(patrolStatus(dispatch, start(dispatch).session)?.label, 'On break.')
+  assert.equal(run('wait/n', dispatch).session.ending, 'Caught')
+  const last = run('wait/wait/print label', dispatch)
+  assert.equal(outcomeTitle(dispatch, run('wait', dispatch, last).session), 'Missed')
+  const ready = run('wrap parcel', dispatch, last)
+  assert.equal(ready.session.turn, 4)
+  assert.equal(deadlineStatus(dispatch, ready.session), undefined)
+  assert.equal(patrolStatus(dispatch, ready.session)?.safe, true)
+  const yard = run('wait/n', dispatch, ready)
+  assert.match(report(yard), /Staff only/)
+  assert.doesNotMatch(report(yard), /keys/)
+  assert.deepEqual(run('n/take all/examine keys/examine pickup', dispatch, yard).session, yard.session)
+  const done = run('give parcel', dispatch, yard)
+  assert.equal(patrolStatus(dispatch, done.session), undefined)
+  assert.deepEqual(inventory(dispatch, done.session), [])
+  assert.deepEqual(run('give parcel', dispatch, done).session, done.session)
+  const won = run('n/take keys/s/s/start van', dispatch, done)
+  assert.equal(won.session.outcome, 'won')
+  assert.equal(won.session.turn, 12)
+  assert.deepEqual(run('restart', dispatch, won), { ...start(dispatch), restarted: true })
+})
+
+test('quest references, prerequisites and handoffs are checked when loading', () => {
+  const json = JSON.stringify(delivery)
+  for (const [from, to, error] of [
+    ['"after":"print"', '"after":"wrap"', /quests.wrap.after/],
+    ['"after":"print"', '"after":"missing"', /quests.wrap.after/],
+    ['"command":"wrap parcel"', '"command":"Print the label!"', /quests.wrap.command/],
+    ['"command":"wrap parcel"', '"command":"restart"', /quests.wrap.command/],
+    ['"item":"box"', '"item":"phone"', /quests.deliver.item/],
+    ['"quest":"wrap"', '"quest":"missing"', /items.box.at.quest/],
+    ['"quest":"wrap"', '"quest":"deliver"', /quests.deliver.item/],
+    ['"quest":"deliver"', '"quest":"missing"', /places.store.requires.quest/],
+    ['"key":"keys"', '"key":"box"', /goal.key/],
+    ['"until":"wrap"', '"until":"missing"', /deadline.until/],
+    ['"until":"deliver"', '"until":"print"', /patrol.until/]
+  ] as const) assert.throws(() => load(json.replace(from, to)), error)
 })
 
 test('malformed games fail with useful paths', () => {
